@@ -132,7 +132,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {/* ---------- Main column ---------- */}
       <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/10 bg-ink-950/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/10 bg-ink-950/95 px-4 lg:bg-ink-950/80 lg:backdrop-blur-md sm:px-6 lg:px-8">
           <button onClick={() => setNavOpen(true)} aria-label="Open menu" className="-ml-1 p-1 text-slate-300 lg:hidden">
             <Menu size={22} />
           </button>

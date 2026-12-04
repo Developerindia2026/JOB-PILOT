@@ -75,7 +75,7 @@ export default function Contact() {
       <div className={container}>
         <Reveal from="scale">
           <div className="glass relative isolate mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] lg:grid-cols-5">
-            <div className="bg-brand absolute -top-24 -left-24 -z-10 size-64 rounded-full opacity-20 blur-3xl" />
+            <div className="absolute -top-32 -left-32 -z-10 size-80 bg-[radial-gradient(closest-side,rgb(79_70_229/0.25),transparent)]" />
 
             {/* ---------- Left: short pitch ---------- */}
             <div className="border-b border-white/10 p-6 sm:p-8 lg:col-span-2 lg:border-r lg:border-b-0 lg:p-10">

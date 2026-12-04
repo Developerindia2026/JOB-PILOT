@@ -22,22 +22,35 @@ export default function Navbar() {
   const [open, setOpen] = useState(false); // mobile menu
 
   useEffect(() => {
+    // Throttled to one read per frame; React skips re-renders when values don't change
     let lastY = window.scrollY;
-    const onScroll = () => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       const y = window.scrollY;
       setScrolled(y > 16);
+      if (Math.abs(y - lastY) < 6) return; // ignore tiny jitters (mobile momentum / address bar)
       setHidden(y > lastY && y > 300);
       lastY = y;
     };
-    onScroll();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      setScrolled(window.scrollY > 16); // correct state if the page opens mid-scroll
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition duration-500 ${hidden && !open ? "-translate-y-full" : ""} ${
-        scrolled || open ? "border-b border-white/10 bg-ink-950/80 backdrop-blur-xl" : ""
+      className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,border-color] duration-300 ${hidden && !open ? "-translate-y-full" : ""} ${
+        scrolled || open ? "border-b border-white/10 bg-ink-950/95 lg:bg-ink-950/80 lg:backdrop-blur-md" : ""
       }`}
     >
       {/* Scroll progress bar (animated in globals.css) */}

@@ -14,7 +14,7 @@ export default function Trust() {
     <section className="py-20 sm:py-24">
       <div className={container}>
         <Reveal from="scale" className="glass relative overflow-hidden rounded-[2rem] p-6 sm:p-12">
-          <div className="absolute -bottom-32 -left-32 size-80 rounded-full bg-brand-blue/20 blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 size-[28rem] bg-[radial-gradient(closest-side,rgb(30_123_255/0.2),transparent)]" />
           <h2 className="relative mb-10 max-w-xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
             AI that works for you — <span className="text-gradient">with you in control</span>
           </h2>

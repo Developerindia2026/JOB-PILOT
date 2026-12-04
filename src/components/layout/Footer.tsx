@@ -67,7 +67,7 @@ export default function Footer() {
         <div className={`${container} flex flex-col items-center gap-5 py-8`}>
           {/* Developer credit — glowing pill with an animated gradient border */}
           <div className="group/credit relative">
-            <div className="bg-brand absolute inset-0 rounded-full opacity-30 blur-xl transition duration-500 group-hover/credit:opacity-60" />
+            <div className="absolute -inset-4 opacity-40 bg-[radial-gradient(closest-side,rgb(99_102_241/0.6),transparent)] transition duration-500 group-hover/credit:opacity-60" />
             <div className="animate-shine relative rounded-full bg-[linear-gradient(90deg,#1e7bff,#8b3cf7,#1e7bff)] bg-[length:200%_auto] p-px">
               <p className="flex items-center gap-2 rounded-full bg-ink-950 px-4 py-2 text-xs sm:gap-3 sm:px-5 sm:py-2.5 sm:text-sm">
                 <span className="bg-brand hidden size-7 place-items-center rounded-full transition duration-500 group-hover/credit:rotate-12 sm:grid">

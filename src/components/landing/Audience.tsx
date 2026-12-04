@@ -126,7 +126,7 @@ export default function Audience() {
                 {/* ---------- Photo ---------- */}
                 <Reveal from={flip ? "left" : "right"} delay={150} className={flip ? "lg:order-1" : ""}>
                   <div className={`relative mx-auto max-w-xl pb-8 sm:pb-10 ${flip ? "sm:pl-10" : "sm:pr-10"}`}>
-                    <div className="bg-brand absolute inset-10 -z-10 rounded-full opacity-25 blur-3xl" />
+                    <div className="absolute -inset-4 -z-10 bg-[radial-gradient(closest-side,rgb(79_70_229/0.3),transparent)]" />
 
                     {/* Photo slowly zooms out as it enters */}
                     <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-white/10 shadow-2xl shadow-indigo-950/25">

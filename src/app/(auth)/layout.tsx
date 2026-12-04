@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="grid min-h-dvh lg:grid-cols-2">
       {/* ---------- Form column ---------- */}
       <div className="relative isolate flex flex-col overflow-hidden px-4 py-8 sm:px-10">
-        <div className="absolute top-0 left-0 -z-10 size-96 rounded-full bg-indigo-600/15 blur-[120px]" />
+        <div className="absolute top-0 left-0 -z-10 size-[36rem] bg-[radial-gradient(closest-side,rgb(79_70_229/0.15),transparent)]" />
         <div className="flex items-center justify-between">
           <Logo />
           <ThemeToggle />
@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className="surface-dark relative isolate hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-center">
         <div className="bg-brand absolute inset-0 -z-10" />
         <div className="bg-grid absolute inset-0 -z-10" />
-        <div className="animate-float absolute top-16 right-16 -z-10 size-40 rounded-full bg-white/20 blur-3xl" />
+        <div className="animate-float absolute top-16 right-16 -z-10 size-64 bg-[radial-gradient(closest-side,rgb(255_255_255/0.2),transparent)]" />
 
         <div className="mx-auto max-w-md">
           <h2 className="text-4xl leading-tight font-extrabold text-white">
@@ -48,7 +48,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
 
           {/* Placeholder testimonial — replace with a real one before launch */}
-          <figure className="mt-12 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md">
+          <figure className="mt-12 rounded-2xl border border-white/20 bg-white/10 p-6">
             <div className="mb-3 flex gap-1 text-amber-300">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={14} fill="currentColor" />

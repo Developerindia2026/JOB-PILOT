@@ -52,7 +52,7 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-glow: glow 8s ease-in-out infinite;
-  --animate-shine: shine 6s linear infinite;
+  --animate-shine: shine 4s 0.6s ease-in-out both; /* plays once: animating background-position repaints every frame */
 
   /* About infographic: data dot travelling along connectors, rotating ring, cycling steps */
   --animate-travel: travel 2.6s linear infinite;
@@ -60,9 +60,9 @@
   --animate-cycle: cycle 8s ease-in-out infinite;
 
   @keyframes travel {
-    0% { left: 0%; opacity: 0; }
+    0% { transform: translateX(0); opacity: 0; }
     15%, 85% { opacity: 1; }
-    100% { left: 100%; opacity: 0; }
+    100% { transform: translateX(100%); opacity: 0; }
   }
   @keyframes cycle {
     0%, 22% { opacity: 1; }
@@ -88,6 +88,15 @@
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(24px); }
   }
+}
+
+/* Endless loops get their own compositor layer so they never trigger repaints */
+.animate-marquee,
+.animate-marquee-reverse,
+.animate-float,
+.animate-glow,
+.animate-spin-slow {
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -201,7 +210,8 @@
 @utility glass {
   background: linear-gradient(180deg, var(--c-glass-from), var(--c-glass-to));
   border: 1px solid var(--c-glass-border);
-  backdrop-filter: blur(16px);
+  /* No backdrop-filter: blurring what's behind every card is re-rendered on each
+     scroll frame and was the main cause of jank on mobile. */
 }
 
 /* Faint grid used behind hero sections, fading out at the edges */
@@ -218,6 +228,16 @@
    ========================================================================== */
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Remove the 300ms-style tap delay / grey flash on mobile */
+a,
+button,
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -249,10 +269,13 @@ body {
 
 /* Scroll-linked effects (Chrome / Edge / Safari 26+; static elsewhere) */
 @supports (animation-timeline: view()) {
-  /* Element drifts upward slower than the page → depth */
-  .parallax {
-    animation: parallax linear both;
-    animation-timeline: view();
+  /* Element drifts upward slower than the page → depth (desktop only; on stacked
+     mobile layouts it just adds work while scrolling) */
+  @media (min-width: 1024px) {
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
   }
   @keyframes parallax {
     from { transform: translateY(80px); }
@@ -280,6 +303,15 @@ body {
   @keyframes scroll-exit {
     to { opacity: 0; transform: scale(0.92) translateY(-60px); }
   }
+}
+
+/* Chart line/area draws in left → right (dashboard preview range switch) */
+.chart-draw {
+  animation: chart-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes chart-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 /* Animated compatibility ring: --score counts from 0 to --target */

@@ -49,7 +49,7 @@ function StepHeader({ n, title }: { n: number; title: string }) {
   );
 }
 
-const card = "h-full rounded-3xl border border-white/10 bg-ink-900/60 p-5 backdrop-blur-sm";
+const card = "h-full rounded-3xl border border-white/10 bg-ink-900 p-5";
 
 /* Connector between cards: a line with a travelling dot. Horizontal on desktop, vertical when stacked. */
 function Connector({ delay = 0 }: { delay?: number }) {
@@ -57,10 +57,10 @@ function Connector({ delay = 0 }: { delay?: number }) {
     <div aria-hidden className="flex items-center justify-center py-3 lg:py-0">
       {/* Desktop: line + travelling dot + chevron */}
       <span className="relative hidden h-px w-8 bg-indigo-400/40 lg:block xl:w-12">
-        <span
-          style={{ animationDelay: `${delay}s` }}
-          className="animate-travel absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-400 opacity-0 shadow-[0_0_8px_2px] shadow-indigo-400/60 motion-reduce:hidden"
-        />
+        {/* Full-width track moved with transform (GPU), dot pinned to its left edge */}
+        <span style={{ animationDelay: `${delay}s` }} className="animate-travel absolute inset-0 opacity-0 motion-reduce:hidden">
+          <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-400 shadow-[0_0_8px_2px] shadow-indigo-400/60" />
+        </span>
       </span>
       <ChevronRight size={16} className="-ml-1.5 hidden text-indigo-400 lg:block" />
       {/* Stacked (mobile / tablet): down arrow */}

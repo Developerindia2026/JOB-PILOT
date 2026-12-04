@@ -10,7 +10,7 @@ const HIDDEN = {
   scale: "scale-90",
 };
 
-/* Scroll-reveal wrapper: blurs, fades and slides children in the first time they
+/* Scroll-reveal wrapper: fades and slides children in the first time they
    enter the viewport. `delay` (ms) staggers siblings, `from` picks the direction.
    It also sets `data-visible` and the `group` class, so children can run their
    own entrance effects with `group-data-visible:*` utilities. */
@@ -38,7 +38,7 @@ export default function Reveal({
           observer.disconnect(); // animate once
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -50,8 +50,8 @@ export default function Reveal({
       data-reveal
       data-visible={visible || undefined}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`group transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible ? "blur-[0px]" : `${HIDDEN[from]} opacity-0 blur-sm`
+      className={`group transition-[opacity,translate,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "" : `${HIDDEN[from]} opacity-0`
       } ${className}`}
     >
       {children}

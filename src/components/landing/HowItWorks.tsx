@@ -23,19 +23,34 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
    Desktop: horizontal line. Mobile / tablet: vertical timeline.
    ========================================================================== */
 export default function HowItWorks() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
-  const [progress, setProgress] = useState(0); // 0 → 1 across all four steps
+  // Only the step "level" lives in React state (changes ~5 times per scroll-through).
+  // The continuous 0 → 1 progress is written straight to a CSS variable, so scrolling
+  // never re-renders the section.
+  // level: -1 = nothing reached, 0..LAST = index of the last step the fill has reached
+  const [level, setLevel] = useState(-1);
+  const [complete, setComplete] = useState(false);
 
   useEffect(() => {
+    const root = rootRef.current;
     const list = listRef.current;
-    if (!list) return;
+    if (!root || !list) return;
     let frame = 0;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    const setProgress = (p: number) => {
+      root.style.setProperty("--p", p.toFixed(4));
+      root.style.setProperty("--tip", p > 0 && p < 1 ? "1" : "0");
+      setLevel(p <= 0 ? -1 : Math.min(LAST, Math.floor(p * LAST + 0.001)));
+      setComplete(p >= 1);
+    };
 
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
 
-      if (window.matchMedia("(min-width: 1024px)").matches) {
+      if (desktop.matches) {
         // Horizontal: starts when the row enters the lower part of the screen,
         // completes by the time it reaches the upper-middle (fully visible).
         const top = list.getBoundingClientRect().top;
@@ -56,19 +71,40 @@ export default function HowItWorks() {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    // Listen to scroll only while the timeline is near the viewport
+    let listening = false;
+    const start = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener("scroll", schedule, { passive: true });
+    };
+    const stop = () => {
+      if (!listening) return;
+      listening = false;
+      window.removeEventListener("scroll", schedule);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        schedule(); // settle the final state (0 above, 1 once scrolled past)
+        if (entry.isIntersecting) start();
+        else stop();
+      },
+      { rootMargin: "50% 0px 50% 0px" },
+    );
+    observer.observe(list);
     schedule(); // correct state on load (e.g. page opened mid-scroll)
-    window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
+      observer.disconnect();
+      stop();
       window.removeEventListener("resize", schedule);
     };
   }, []);
 
   return (
     <section id="how-it-works" className="relative scroll-mt-20 py-20 sm:py-24">
-      <div className="absolute inset-x-0 top-1/2 -z-10 h-96 -translate-y-1/2 bg-indigo-700/10 blur-[120px]" />
+      <div className="absolute inset-x-0 top-1/2 -z-10 h-[32rem] -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(67_56_202/0.12),transparent)]" />
       <div className={container}>
         <SectionHeading
           eyebrow="How it works"
@@ -79,35 +115,31 @@ export default function HowItWorks() {
           }
         />
 
-        <div className="relative mx-auto max-w-md lg:max-w-none">
+        <div ref={rootRef} style={{ "--p": 0, "--tip": 0 } as React.CSSProperties} className="relative mx-auto max-w-md lg:max-w-none">
           {/* ---------- Desktop: horizontal track + fill + glowing tip ---------- */}
           <div aria-hidden className="absolute top-8 right-[12.5%] left-[12.5%] hidden h-0.5 -translate-y-1/2 rounded-full bg-white/10 lg:block">
-            <div
-              style={{ transform: `scaleX(${progress})` }}
-              className="h-full origin-left rounded-full bg-linear-to-r from-brand-blue via-brand-indigo to-brand-violet transition-transform duration-150 ease-out"
-            />
-            <span
-              style={{ left: `${progress * 100}%`, opacity: progress > 0 && progress < 1 ? 1 : 0 }}
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-violet shadow-[0_0_14px_4px] shadow-violet-500/60 transition-[left,opacity] duration-150 ease-out"
-            />
+            <div className="h-full origin-left scale-x-(--p) rounded-full bg-linear-to-r from-brand-blue via-brand-indigo to-brand-violet" />
+            {/* Tip: a full-width track moved with transform, dot pinned to its left edge */}
+            <span className="absolute inset-0 translate-x-[calc(var(--p)*100%)] opacity-(--tip) transition-opacity duration-150">
+              <span className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-violet shadow-[0_0_14px_4px] shadow-violet-500/60" />
+            </span>
           </div>
 
           <ol ref={listRef} className="flex flex-col lg:grid lg:grid-cols-4 lg:gap-8">
 
           {STEPS.map(({ icon: Icon, title, text }, i) => {
-            const threshold = i / LAST;
-            const active = progress > 0 && progress >= threshold - 0.001; // fill has reached this step
-            const done = i < LAST ? progress >= (i + 1) / LAST : progress >= 1; // fill has moved past it
-            const segment = clamp(progress * LAST - i); // vertical segment below this step (mobile)
+            const active = level >= i; // fill has reached this step
+            const done = i < LAST ? level >= i + 1 : complete; // fill has moved past it
 
             return (
               <li key={title} className="relative flex gap-5 pb-10 last:pb-0 lg:flex-col lg:items-center lg:gap-0 lg:pb-0 lg:text-center">
                 {/* ---------- Mobile: vertical segment down to the next step ---------- */}
                 {i < LAST && (
                   <span aria-hidden className="absolute top-16 bottom-0 left-8 w-0.5 -translate-x-1/2 rounded-full bg-white/10 lg:hidden">
+                    {/* Segment fill: clamp(progress × steps − i) via transform (no layout) */}
                     <span
-                      style={{ height: `${segment * 100}%` }}
-                      className="block w-full rounded-full bg-linear-to-b from-brand-blue to-brand-violet transition-[height] duration-150 ease-out"
+                      style={{ "--seg": `clamp(0, calc(var(--p) * ${LAST} - ${i}), 1)` } as React.CSSProperties}
+                      className="block h-full w-full origin-top scale-y-(--seg) rounded-full bg-linear-to-b from-brand-blue to-brand-violet"
                     />
                   </span>
                 )}

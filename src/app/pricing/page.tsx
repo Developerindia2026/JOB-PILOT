@@ -50,7 +50,7 @@ export default function PricingPage() {
         {/* ---------- Hero + plans ---------- */}
         <section className="relative pt-36 pb-24">
           <div className="bg-grid absolute inset-0 -z-10" />
-          <div className="absolute -top-40 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/25 blur-[120px]" />
+          <div className="absolute -top-40 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(79_70_229/0.25),transparent)]" />
 
           <div className={container}>
             <div className="mx-auto mb-12 max-w-3xl text-center">

@@ -141,7 +141,7 @@ export default function ProfileForm() {
       </Card>
 
       {/* Sticky save bar */}
-      <div className="sticky bottom-4 flex justify-end gap-3 rounded-2xl border border-white/10 bg-ink-900/90 p-3 backdrop-blur">
+      <div className="sticky bottom-4 flex justify-end gap-3 rounded-2xl border border-white/10 bg-ink-900 p-3">
         <button type="reset" className={btnSecondary}>
           Discard
         </button>

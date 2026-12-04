@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, CircleCheck, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Play, Sparkles } from "lucide-react";
 import DashboardPreview from "./DashboardPreview";
 import { btnPrimary, container } from "@/components/ui/styles";
 
@@ -10,9 +10,9 @@ export default function Hero() {
     <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24">
       {/* ---------- Background: grid + pulsing brand glows ---------- */}
       <div className="bg-grid absolute inset-0 -z-10" />
-      <div className="animate-glow absolute -top-40 left-1/2 -z-10 h-[500px] w-[min(1000px,150vw)] -translate-x-1/2 rounded-full bg-indigo-600/30 blur-[120px]" />
-      <div style={{ animationDelay: "3s" }} className="animate-glow absolute top-[45%] -left-40 -z-10 size-96 rounded-full bg-brand-blue/20 blur-[120px]" />
-      <div style={{ animationDelay: "5s" }} className="animate-glow absolute top-[60%] -right-40 -z-10 size-96 rounded-full bg-violet-600/25 blur-[120px]" />
+      <div className="animate-glow absolute -top-40 left-1/2 -z-10 h-[700px] w-[min(1200px,170vw)] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(79_70_229/0.3),transparent)]" />
+      <div style={{ animationDelay: "3s" }} className="animate-glow absolute top-[45%] -left-40 -z-10 size-96 bg-[radial-gradient(closest-side,rgb(30_123_255/0.2),transparent)]" />
+      <div style={{ animationDelay: "5s" }} className="animate-glow absolute top-[60%] -right-40 -z-10 size-96 bg-[radial-gradient(closest-side,rgb(124_58_237/0.25),transparent)]" />
 
       <div className={container}>
         {/* ---------- Copy (shrinks + fades as you scroll past) ---------- */}
@@ -72,13 +72,6 @@ export default function Hero() {
         <div className="relative">
           <DashboardPreview />
 
-          <div className="animate-float glass absolute -top-7 left-[12%] z-10 hidden items-center gap-3 rounded-2xl bg-ink-900/80 px-4 py-3 text-sm xl:flex">
-            <CircleCheck size={20} className="text-emerald-400" />
-            <span>
-              <span className="block font-semibold text-white">New 92% match</span>
-              <span className="text-xs text-slate-400">Frontend Engineer · Postman</span>
-            </span>
-          </div>
           <div
             style={{ animationDelay: "2s" }}
             className="animate-float glass absolute right-[12%] -bottom-7 z-10 hidden items-center gap-3 rounded-2xl bg-ink-900/80 px-4 py-3 text-sm xl:flex"

@@ -18,8 +18,8 @@ export default function Cta({
           {/* Layered brand background with drifting light blobs */}
           <div className="bg-brand absolute inset-0 -z-10 opacity-90" />
           <div className="bg-grid absolute inset-0 -z-10" />
-          <div className="animate-glow absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-sky-400/40 blur-3xl" />
-          <div style={{ animationDelay: "4s" }} className="animate-glow absolute -right-24 -bottom-24 -z-10 size-72 rounded-full bg-fuchsia-500/40 blur-3xl" />
+          <div className="animate-glow absolute -top-32 -left-32 -z-10 size-96 bg-[radial-gradient(closest-side,rgb(56_189_248/0.4),transparent)]" />
+          <div style={{ animationDelay: "4s" }} className="animate-glow absolute -right-32 -bottom-32 -z-10 size-96 bg-[radial-gradient(closest-side,rgb(217_70_239/0.4),transparent)]" />
 
           <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-5xl">{title}</h2>
           <p className="mx-auto mt-5 max-w-xl text-base text-indigo-100 sm:text-lg">{subtitle}</p>

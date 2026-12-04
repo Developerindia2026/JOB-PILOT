@@ -70,7 +70,7 @@ export default function Features() {
             <Reveal key={title} from="scale" delay={(i % 4) * 100} className={wide ? "sm:col-span-2" : ""}>
               <article className="glass group/card relative h-full overflow-hidden rounded-3xl p-6 transition duration-300 hover:-translate-y-1.5 hover:border-indigo-400/40 sm:p-7">
                 {/* Hover glow */}
-                <div className="bg-brand absolute -top-24 -right-24 size-48 rounded-full opacity-0 blur-3xl transition duration-500 group-hover/card:opacity-30" />
+                <div className="absolute -top-28 -right-28 size-64 opacity-0 bg-[radial-gradient(closest-side,rgb(124_92_255/0.6),transparent)] transition duration-500 group-hover/card:opacity-30" />
                 <div className="bg-brand mb-5 grid size-12 place-items-center rounded-2xl shadow-lg shadow-indigo-600/30 transition duration-500 group-hover/card:scale-110 group-hover/card:rotate-6">
                   <Icon size={22} className="text-white" />
                 </div>
