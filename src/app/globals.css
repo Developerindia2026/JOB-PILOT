@@ -296,6 +296,110 @@ body {
   to { --score: var(--target); }
 }
 
+/* ==========================================================================
+   Icon motion (landing page, scoped to .icon-fx)
+   Pure CSS on lucide-react's own class names (`lucide lucide-<name>`): no JS,
+   no extra library. Only transform / opacity / stroke-dashoffset are animated,
+   and every effect runs once, so nothing loops in the background.
+   ========================================================================== */
+
+/* 1. Draw-in: strokes sketch themselves when their <Reveal> section enters view.
+      `backwards` drops the dash after the run, so long paths never stay clipped. */
+.icon-fx [data-reveal]:not([data-visible]) .lucide > * {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  fill-opacity: 0;
+}
+.icon-fx [data-reveal][data-visible] .lucide > * {
+  animation: icon-draw 1.1s 0.2s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+/* Hero icons (no Reveal) draw in alongside the hero's fade-up */
+.icon-fx .animate-fade-up .lucide > * {
+  animation: icon-draw 1.1s 0.5s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+@keyframes icon-draw {
+  from { stroke-dasharray: 100; stroke-dashoffset: 100; fill-opacity: 0; }
+  70% { fill-opacity: 0; }
+  to { stroke-dasharray: 100; stroke-dashoffset: 0; fill-opacity: 1; }
+}
+
+/* 2. Hover micro-interactions: hovering a link, button or card plays a short,
+      icon-specific gesture once. Pointer devices only (no sticky taps on touch);
+      icons that already animate (e.g. the spinner) are left alone. */
+@media (hover: hover) {
+  .icon-fx :is(a, button, article, li, label, summary):hover .lucide:not([class*="animate-"]) {
+    animation: icon-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-arrow-right, .lucide-chevron-right) {
+    animation: icon-slide-x 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover .lucide-arrow-down {
+    animation: icon-slide-y 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-bell-ring, .lucide-phone, .lucide-mail) {
+    transform-origin: 50% 15%;
+    animation: icon-ring 0.7s ease-in-out;
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-send, .lucide-upload) {
+    animation: icon-fly 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-sparkles, .lucide-star) {
+    animation: icon-twinkle 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-radar, .lucide-clock) {
+    animation: icon-spin 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover .lucide-heart {
+    animation: icon-beat 0.8s ease-in-out;
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover .lucide-chart-column {
+    transform-origin: 50% 90%;
+    animation: icon-grow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .icon-fx :is(a, button, article, li, label, summary):hover :is(.lucide-lock, .lucide-shield-check) {
+    animation: icon-nudge 0.5s ease-in-out;
+  }
+}
+
+@keyframes icon-pop {
+  40% { transform: scale(1.18) rotate(-6deg); }
+}
+@keyframes icon-slide-x {
+  45% { transform: translateX(8px); opacity: 0; }
+  46% { transform: translateX(-8px); opacity: 0; }
+}
+@keyframes icon-slide-y {
+  45% { transform: translateY(8px); opacity: 0; }
+  46% { transform: translateY(-8px); opacity: 0; }
+}
+@keyframes icon-ring {
+  15% { transform: rotate(14deg); }
+  35% { transform: rotate(-11deg); }
+  55% { transform: rotate(7deg); }
+  75% { transform: rotate(-3deg); }
+}
+@keyframes icon-fly {
+  45% { transform: translate(7px, -7px); opacity: 0; }
+  46% { transform: translate(-7px, 7px); opacity: 0; }
+}
+@keyframes icon-twinkle {
+  45% { transform: scale(1.25) rotate(18deg); }
+}
+@keyframes icon-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes icon-beat {
+  15%, 45% { transform: scale(1.22); }
+  30% { transform: scale(1); }
+}
+@keyframes icon-grow {
+  40% { transform: scaleY(1.2); }
+}
+@keyframes icon-nudge {
+  25% { transform: translateY(-2px) rotate(-6deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

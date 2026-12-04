@@ -47,6 +47,7 @@ export default function Reveal({
   return (
     <div
       ref={ref}
+      data-reveal
       data-visible={visible || undefined}
       style={{ transitionDelay: `${delay}ms` }}
       className={`group transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${

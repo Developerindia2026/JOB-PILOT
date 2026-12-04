@@ -83,39 +83,42 @@ export default function Home() {
         // `<` escaped to prevent XSS, as recommended in the Next.js JSON-LD guide
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Navbar />
-      <main className="overflow-x-clip">
-        <Hero />
-        <Sources />
-        <About />
-        <Features />
-        <HowItWorks />
-        <MatchEngine />
-        <Showcase />
-        <Audience />
-        <Testimonials />
-        <Trust />
-        <PricingTeaser />
+      {/* `icon-fx`: lightweight CSS icon motion (draw-in on reveal + hover micro-interactions) — see globals.css */}
+      <div className="icon-fx">
+        <Navbar />
+        <main className="overflow-x-clip">
+          <Hero />
+          <Sources />
+          <About />
+          <Features />
+          <HowItWorks />
+          <MatchEngine />
+          <Showcase />
+          <Audience />
+          <Testimonials />
+          <Trust />
+          <PricingTeaser />
 
-        {/* ---------- FAQ ---------- */}
-        <section id="faq" className="scroll-mt-20 py-20 sm:py-24">
-          <div className={container}>
-            <Faq
-              items={FAQS}
-              title={
-                <>
-                  Questions? <span className="text-gradient">We&apos;ve got answers.</span>
-                </>
-              }
-              subtitle="Everything you need to know about JobPilot, from where jobs come from to how your data is protected."
-            />
-          </div>
-        </section>
+          {/* ---------- FAQ ---------- */}
+          <section id="faq" className="scroll-mt-20 py-20 sm:py-24">
+            <div className={container}>
+              <Faq
+                items={FAQS}
+                title={
+                  <>
+                    Questions? <span className="text-gradient">We&apos;ve got answers.</span>
+                  </>
+                }
+                subtitle="Everything you need to know about JobPilot, from where jobs come from to how your data is protected."
+              />
+            </div>
+          </section>
 
-        <Cta />
-        <Contact />
-      </main>
-      <Footer />
+          <Cta />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </>
   );
 }

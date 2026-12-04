@@ -9,7 +9,13 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
+// Absolute base for Open Graph / Twitter image URLs. Vercel sets VERCEL_PROJECT_PRODUCTION_URL.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "JobPilot — Your AI-Powered Career Copilot",
     template: "%s · JobPilot",
