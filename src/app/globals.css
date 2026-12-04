@@ -1,26 +1,304 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* `light:` variant — styles that apply only while <html data-theme="light"> */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
+/* ==========================================================================
+   JobPilot theme tokens — colours sampled from public/logo.png
+   (electric blue → indigo → violet on a deep midnight background)
+   ========================================================================== */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Surfaces + text tokens point at theme variables (see "Theme palettes" below),
+     so every existing utility (text-white, bg-white/5, text-slate-400, …) adapts
+     to light mode without touching component markup. `inline` makes utilities
+     read --c-* directly, so .surface-dark overrides apply per element. */
+  --color-ink-950: var(--c-ink-950); /* page background */
+  --color-ink-900: var(--c-ink-900); /* raised surfaces */
+  --color-ink-800: var(--c-ink-800); /* inputs / chips */
+  --color-white: var(--c-white); /* primary text + translucent overlays */
+  --color-slate-200: var(--c-slate-200);
+  --color-slate-300: var(--c-slate-300);
+  --color-slate-400: var(--c-slate-400);
+  --color-slate-500: var(--c-slate-500);
+  --color-slate-600: var(--c-slate-600);
+  /* Pale accent shades used for text on dark — deepened in light mode for contrast */
+  --color-indigo-100: var(--c-indigo-100);
+  --color-indigo-200: var(--c-indigo-200);
+  --color-indigo-300: var(--c-indigo-300);
+  --color-violet-100: var(--c-violet-100);
+  --color-violet-200: var(--c-violet-200);
+  --color-violet-300: var(--c-violet-300);
+  --color-emerald-300: var(--c-emerald-300);
+  --color-emerald-400: var(--c-emerald-400);
+  --color-amber-300: var(--c-amber-300);
+  --color-amber-400: var(--c-amber-400);
+  --color-rose-100: var(--c-rose-100);
+  --color-rose-200: var(--c-rose-200);
+  --color-rose-300: var(--c-rose-300);
+  --color-rose-400: var(--c-rose-400);
+  --color-sky-200: var(--c-sky-200);
+  --color-sky-300: var(--c-sky-300);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --font-sans: var(--font-jakarta);
+
+  --color-brand-blue: #1e7bff;
+  --color-brand-indigo: #4f46e5;
+  --color-brand-violet: #8b3cf7;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee 45s linear infinite reverse;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-glow: glow 8s ease-in-out infinite;
+  --animate-shine: shine 6s linear infinite;
+
+  /* About infographic: data dot travelling along connectors, rotating ring, cycling steps */
+  --animate-travel: travel 2.6s linear infinite;
+  --animate-spin-slow: spin 10s linear infinite;
+  --animate-cycle: cycle 8s ease-in-out infinite;
+
+  @keyframes travel {
+    0% { left: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes cycle {
+    0%, 22% { opacity: 1; }
+    28%, 100% { opacity: 0; }
+  }
+  /* Toast countdown bar */
+  --animate-toast-timer: toast-timer 4s linear forwards;
+  @keyframes toast-timer {
+    to { transform: scaleX(0); }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes glow {
+    50% { opacity: 0.55; transform: scale(1.15); }
+  }
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+  @keyframes float {
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
   }
 }
 
+/* ==========================================================================
+   Theme palettes
+   Dark is the default. `.surface-dark` (and anything on the brand gradient)
+   always keeps the dark palette, so white text on blue/violet stays white
+   even when the rest of the page is light.
+   ========================================================================== */
+@layer base {
+  :root,
+  .surface-dark,
+  [data-theme="light"] .bg-brand {
+    --c-ink-950: #04050d;
+    --c-ink-900: #090b1a;
+    --c-ink-800: #11142a;
+    --c-white: #fff;
+    --c-fg: #e6e8f2;
+    --c-slate-200: oklch(92.9% 0.013 255.508);
+    --c-slate-300: oklch(86.9% 0.022 252.894);
+    --c-slate-400: oklch(70.4% 0.04 256.788);
+    --c-slate-500: oklch(55.4% 0.046 257.417);
+    --c-slate-600: oklch(44.6% 0.043 257.281);
+    --c-indigo-100: oklch(93% 0.034 272.788);
+    --c-indigo-200: oklch(87% 0.065 274.039);
+    --c-indigo-300: oklch(78.5% 0.115 274.713);
+    --c-violet-100: oklch(94.3% 0.029 294.588);
+    --c-violet-200: oklch(89.4% 0.057 293.283);
+    --c-violet-300: oklch(81.1% 0.111 293.571);
+    --c-emerald-300: oklch(84.5% 0.143 164.978);
+    --c-emerald-400: oklch(76.5% 0.177 163.223);
+    --c-amber-300: oklch(87.9% 0.169 91.605);
+    --c-amber-400: oklch(82.8% 0.189 84.429);
+    --c-rose-100: oklch(94.1% 0.03 12.58);
+    --c-rose-200: oklch(89.2% 0.058 10.001);
+    --c-rose-300: oklch(81% 0.117 11.638);
+    --c-rose-400: oklch(71.2% 0.194 13.428);
+    --c-sky-200: oklch(90.1% 0.058 230.902);
+    --c-sky-300: oklch(82.8% 0.111 230.318);
+    --c-glass-from: rgb(255 255 255 / 0.06);
+    --c-glass-to: rgb(255 255 255 / 0.02);
+    --c-glass-border: rgb(255 255 255 / 0.08);
+    --c-grid-line: rgb(255 255 255 / 0.04);
+    --c-track: rgb(255 255 255 / 0.08);
+    --gradient-text: linear-gradient(100deg, #5aa2ff, #7c6bff, #b57bff, #7c6bff, #5aa2ff);
+    color-scheme: dark;
+  }
+
+  /* Light: soft lavender-white page, white cards, deep-ink text */
+  [data-theme="light"] {
+    --c-ink-950: #f5f6fc;
+    --c-ink-900: #ffffff;
+    --c-ink-800: #eceff8;
+    --c-white: #0b1024;
+    --c-fg: #1c2238;
+    --c-slate-200: #263049;
+    --c-slate-300: #3a4560;
+    --c-slate-400: #535e78;
+    --c-slate-500: #677290;
+    --c-slate-600: #8b94ab;
+    --c-indigo-100: #3730a3;
+    --c-indigo-200: #4338ca;
+    --c-indigo-300: #4f46e5;
+    --c-violet-100: #5b21b6;
+    --c-violet-200: #6d28d9;
+    --c-violet-300: #7c3aed;
+    --c-emerald-300: #047857;
+    --c-emerald-400: #059669;
+    --c-amber-300: #d97706;
+    --c-amber-400: #d97706;
+    --c-rose-100: #9f1239;
+    --c-rose-200: #be123c;
+    --c-rose-300: #e11d48;
+    --c-rose-400: #e11d48;
+    --c-sky-200: #0369a1;
+    --c-sky-300: #0284c7;
+    --c-glass-from: rgb(255 255 255 / 0.85);
+    --c-glass-to: rgb(255 255 255 / 0.6);
+    --c-glass-border: rgb(11 16 36 / 0.08);
+    --c-grid-line: rgb(11 16 36 / 0.05);
+    --c-track: rgb(11 16 36 / 0.08);
+    --gradient-text: linear-gradient(100deg, #1e6fff, #5b45f0, #8b3cf7, #5b45f0, #1e6fff);
+    color-scheme: light;
+  }
+
+  /* Re-apply the text colour inside dark-palette islands */
+  .surface-dark,
+  [data-theme="light"] .bg-brand {
+    color: var(--c-fg);
+  }
+}
+
+/* ==========================================================================
+   Reusable brand utilities
+   ========================================================================== */
+
+/* Logo gradient as a background */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--color-brand-blue), var(--color-brand-indigo) 50%, var(--color-brand-violet));
+}
+
+/* Logo gradient clipped to text */
+@utility text-gradient {
+  /* Repeating gradient so `animate-shine` can slide it seamlessly */
+  background-image: var(--gradient-text);
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted glass card */
+@utility glass {
+  background: linear-gradient(180deg, var(--c-glass-from), var(--c-glass-to));
+  border: 1px solid var(--c-glass-border);
+  backdrop-filter: blur(16px);
+}
+
+/* Faint grid used behind hero sections, fading out at the edges */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--c-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink-950);
+  color: var(--c-fg);
+}
+
+/* Soft cross-fade when the theme toggle is used (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+::selection {
+  background: rgb(79 70 229 / 0.5);
+}
+
+/* Top scroll-progress bar (pure CSS scroll-driven animation, progressive enhancement) */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    transform-origin: left;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow {
+    from { transform: scaleX(0); }
+  }
+}
+
+/* Scroll-linked effects (Chrome / Edge / Safari 26+; static elsewhere) */
+@supports (animation-timeline: view()) {
+  /* Element drifts upward slower than the page → depth */
+  .parallax {
+    animation: parallax linear both;
+    animation-timeline: view();
+  }
+  @keyframes parallax {
+    from { transform: translateY(80px); }
+    to { transform: translateY(-80px); }
+  }
+
+  /* Hero dashboard starts tilted back in 3D and flattens as it scrolls into view */
+  .dash-tilt {
+    transform-origin: center top;
+    animation: dash-tilt linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  @keyframes dash-tilt {
+    from { transform: perspective(1400px) rotateX(24deg) scale(0.9); }
+    to { transform: perspective(1400px) rotateX(0deg) scale(1); }
+  }
+
+  /* Hero content shrinks and fades as it scrolls out of view */
+  .scroll-exit {
+    animation: scroll-exit linear both;
+    animation-timeline: view();
+    animation-range: exit -10% exit 90%;
+  }
+  @keyframes scroll-exit {
+    to { opacity: 0; transform: scale(0.92) translateY(-60px); }
+  }
+}
+
+/* Animated compatibility ring: --score counts from 0 to --target */
+@property --score {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.score-ring {
+  background: conic-gradient(#7c6bff calc(var(--score) * 1%), var(--c-track) 0);
+  animation: score 2s 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes score {
+  to { --score: var(--target); }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .score-ring { --score: var(--target); }
 }
