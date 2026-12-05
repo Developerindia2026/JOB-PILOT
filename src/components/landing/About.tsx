@@ -1,34 +1,34 @@
 import Image from "next/image";
-import { ArrowDown, ChevronRight, FileText, Mail, Radar, SquareKanban, Target } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, FileText, Mail, Sparkles, Target } from "lucide-react";
 import CountUp from "@/components/ui/CountUp";
 import Reveal from "@/components/ui/Reveal";
-import SectionHeading from "@/components/ui/SectionHeading";
 import { container } from "@/components/ui/styles";
+import dashboardImg from "../../../public/dashboard-ui.png";
 
 /* ==========================================================================
-   "What is JobPilot?" — a three-step infographic that fits on one screen:
-     1. You add      → your resume + jobs from every platform
-     2. JobPilot AI  → collects, matches, writes, tracks
-     3. You get      → ranked matches, skill gaps, email drafts, a tracker
+   "What is JobPilot?" — two-column grid:
+     left  → what it is, in three short points (you add → AI works → you get)
+     right → the real dashboard screenshot with two floating highlights
+   Key numbers sit in one slim strip underneath.
    ========================================================================== */
 
-const SOURCES = [
-  { name: "LinkedIn", color: "#0a66c2" },
-  { name: "Naukri", color: "#4a90e2" },
-  { name: "Indeed", color: "#2557a7" },
-  { name: "Glassdoor", color: "#0caa41" },
-  { name: "Wellfound", color: "#ec4899" },
-  { name: "Career pages", color: "#f59e0b" },
-];
-
-// Highlighted one after another inside the AI card
-const AI_STEPS = ["Collects", "Matches", "Writes", "Tracks"];
-
-const RESULTS = [
-  { icon: Target, title: "Jobs ranked for you", tag: "92% match", tone: "text-emerald-300 bg-emerald-500/10" },
-  { icon: Radar, title: "Skill gaps explained", tag: "+ GraphQL", tone: "text-rose-300 bg-rose-500/10" },
-  { icon: Mail, title: "Emails drafted", tag: "You approve", tone: "text-indigo-300 bg-indigo-500/10" },
-  { icon: SquareKanban, title: "Applications tracked", tag: "To offer", tone: "text-amber-300 bg-amber-500/10" },
+const POINTS = [
+  {
+    icon: FileText,
+    title: "You add your resume",
+    text: "Upload a PDF or DOCX once. Jobs flow in from LinkedIn, Naukri, Indeed, Glassdoor, Wellfound and career pages.",
+  },
+  {
+    icon: Sparkles,
+    title: "JobPilot AI does the busywork",
+    text: "It collects, matches, writes and tracks, so you stop juggling five tabs and a spreadsheet.",
+  },
+  {
+    icon: Target,
+    title: "You get a clear plan",
+    text: "Jobs ranked for you, skill gaps explained, emails drafted for your approval and every application tracked.",
+  },
 ];
 
 const STATS = [
@@ -38,157 +38,121 @@ const STATS = [
   { text: "₹0", label: "To get started" },
 ];
 
-/* ---------- Small building blocks ---------- */
-
-function StepHeader({ n, title }: { n: number; title: string }) {
-  return (
-    <p className="mb-4 flex items-center gap-2.5 text-xs font-semibold tracking-widest text-slate-400 uppercase">
-      <span className="bg-brand grid size-6 place-items-center rounded-full text-[11px] text-white">{n}</span>
-      {title}
-    </p>
-  );
-}
-
-const card = "h-full rounded-3xl border border-white/10 bg-ink-900 p-5";
-
-/* Connector between cards: a line with a travelling dot. Horizontal on desktop, vertical when stacked. */
-function Connector({ delay = 0 }: { delay?: number }) {
-  return (
-    <div aria-hidden className="flex items-center justify-center py-3 lg:py-0">
-      {/* Desktop: line + travelling dot + chevron */}
-      <span className="relative hidden h-px w-8 bg-indigo-400/40 lg:block xl:w-12">
-        {/* Full-width track moved with transform (GPU), dot pinned to its left edge */}
-        <span style={{ animationDelay: `${delay}s` }} className="animate-travel absolute inset-0 opacity-0 motion-reduce:hidden">
-          <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-400 shadow-[0_0_8px_2px] shadow-indigo-400/60" />
-        </span>
-      </span>
-      <ChevronRight size={16} className="-ml-1.5 hidden text-indigo-400 lg:block" />
-      {/* Stacked (mobile / tablet): down arrow */}
-      <span className="grid size-8 place-items-center rounded-full border border-white/10 bg-ink-900 text-indigo-300 lg:hidden">
-        <ArrowDown size={16} />
-      </span>
-    </div>
-  );
-}
-
 export default function About() {
   return (
-    <section id="about" className="scroll-mt-2 py-14 sm:py-16">
+    <section id="about" className="scroll-mt-16 overflow-x-clip py-20 sm:py-24">
       <div className={container}>
-        <SectionHeading
-          eyebrow="About JobPilot"
-          title={
-            <>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          {/* ==================== Left: content ==================== */}
+          <Reveal from="left">
+            <p className="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs font-semibold tracking-widest text-indigo-300 uppercase">
+              About JobPilot
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
               What is <span className="text-gradient">JobPilot?</span>
-            </>
-          }
-          subtitle="Your AI career copilot: it finds the right jobs, shows how well you match, helps you apply and tracks it all in one place."
-          compact
-        />
+            </h2>
+            <p className="mt-5 text-base leading-relaxed text-slate-400 sm:text-lg">
+              Your AI career copilot. It finds the right jobs, shows how well you match, helps you apply and tracks it
+              all in one place.
+            </p>
 
-        {/* ==================== 3-step flow ==================== */}
-        <div className="mx-auto grid max-w-xl lg:max-w-none lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
-          {/* ---------- 1. You add ---------- */}
-          <Reveal>
-            <div className={card}>
-              <StepHeader n={1} title="You add" />
-              <div className="flex items-center gap-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 px-3 py-2.5">
-                <span className="bg-brand grid size-10 shrink-0 place-items-center rounded-xl">
-                  <FileText size={18} />
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-white">Your resume</span>
-                  <span className="block text-xs text-slate-400">PDF or DOCX</span>
-                </span>
-              </div>
+            {/* Three points joined by a thin line, appearing one after another */}
+            <ol className="relative mt-9 space-y-7">
+              <span aria-hidden className="absolute top-6 bottom-6 left-5 w-px bg-linear-to-b from-indigo-400/50 via-violet-400/30 to-transparent" />
+              {POINTS.map(({ icon: Icon, title, text }, i) => (
+                <li
+                  key={title}
+                  style={{ transitionDelay: `${250 + i * 150}ms` }}
+                  className="relative flex translate-y-3 gap-4 opacity-0 transition duration-700 group-data-visible:translate-y-0 group-data-visible:opacity-100"
+                >
+                  <span className="bg-brand grid size-10 shrink-0 place-items-center rounded-xl text-white shadow-lg shadow-indigo-600/30">
+                    <Icon size={18} />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-white">{title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-400">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
 
-              <p className="my-2.5 flex items-center gap-3 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
-                <span className="h-px flex-1 bg-white/10" /> + jobs from <span className="h-px flex-1 bg-white/10" />
-              </p>
-
-              <ul className="grid grid-cols-2 gap-2">
-                {SOURCES.map((s, i) => (
-                  <li
-                    key={s.name}
-                    style={{ transitionDelay: `${300 + i * 70}ms` }}
-                    className="flex h-8 translate-y-2 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-slate-300 opacity-0 transition duration-500 group-data-visible:translate-y-0 group-data-visible:opacity-100"
-                  >
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: s.color }} />
-                    <span className="truncate">{s.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Link
+              href="#how-it-works"
+              className="group/link mt-9 inline-flex items-center gap-2 font-semibold text-indigo-300 hover:text-white"
+            >
+              See how it works <ArrowRight size={18} className="transition group-hover/link:translate-x-1" />
+            </Link>
           </Reveal>
 
-          <Connector />
+          {/* ==================== Right: product screenshot ==================== */}
+          <Reveal from="right" delay={150}>
+            <div className="relative sm:px-4 sm:pb-6">
+              <div className="absolute -inset-6 -z-10 bg-[radial-gradient(closest-side,rgb(79_70_229/0.28),transparent)]" />
 
-          {/* ---------- 2. JobPilot AI (highlighted card) ---------- */}
-          <Reveal delay={150}>
-            <div className="h-full rounded-3xl bg-[linear-gradient(135deg,var(--color-brand-blue),var(--color-brand-indigo)_50%,var(--color-brand-violet))] p-px shadow-xl shadow-indigo-600/20">
-              <div className="flex h-full flex-col rounded-[calc(1.5rem-1px)] bg-ink-900 p-5">
-                <StepHeader n={2} title="JobPilot AI" />
-
-                <div className="flex flex-1 flex-col items-center justify-center text-center">
-                  {/* Logo inside a slowly rotating gradient ring */}
-                  <div className="relative grid size-20 place-items-center">
-                    <span className="animate-spin-slow absolute inset-0 rounded-full bg-[conic-gradient(var(--color-brand-blue),var(--color-brand-violet),transparent_70%,var(--color-brand-blue))]" />
-                    <span className="absolute inset-[3px] rounded-full bg-ink-900" />
-                    <Image src="/logo-mark.png" alt="" width={40} height={38} className="relative" />
-                  </div>
-                  <p className="mt-2.5 text-sm text-slate-400">Does the busywork for you</p>
-
-                  <ul className="mt-3 grid w-full grid-cols-2 gap-2">
-                    {AI_STEPS.map((step, i) => (
-                      <li key={step} className="relative rounded-xl border border-white/10 py-1.5 text-sm font-medium text-slate-200">
-                        <span
-                          aria-hidden
-                          style={{ animationDelay: `${i * 2}s` }}
-                          className="animate-cycle absolute inset-0 rounded-xl bg-indigo-500/15 opacity-0 ring-1 ring-indigo-400/70 motion-reduce:hidden"
-                        />
-                        <span className="relative">{step}</span>
-                      </li>
-                    ))}
-                  </ul>
+              {/* Browser frame, cropped to the top of the dashboard */}
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-2xl shadow-indigo-950/30">
+                <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
+                  <span className="size-2.5 rounded-full bg-rose-400/70" />
+                  <span className="size-2.5 rounded-full bg-amber-400/70" />
+                  <span className="size-2.5 rounded-full bg-emerald-400/70" />
+                  <span className="mx-auto hidden rounded-md bg-white/5 px-4 py-0.5 text-xs text-slate-500 sm:block">
+                    app.jobpilot.in/dashboard
+                  </span>
+                </div>
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={dashboardImg}
+                    alt="JobPilot dashboard showing jobs discovered, top matches with compatibility scores and upcoming interviews"
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 1280px) 720px, (min-width: 1024px) 55vw, 95vw"
+                    className="scale-105 object-cover object-top-left transition-transform duration-[1600ms] ease-out group-data-visible:scale-100"
+                  />
                 </div>
               </div>
-            </div>
-          </Reveal>
 
-          <Connector delay={1.3} />
+              {/* Floating highlight: match score (sm+, it would cover the small screenshot on phones) */}
+              <div
+                style={{ transitionDelay: "700ms" }}
+                className="absolute bottom-0 left-0 hidden translate-y-3 items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3 opacity-0 shadow-xl transition duration-700 group-data-visible:translate-y-0 group-data-visible:opacity-100 sm:-left-2 sm:flex"
+              >
+                <span className="animate-float flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-sm font-bold text-emerald-400">
+                    92%
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-white">Frontend Engineer</span>
+                    <span className="block text-xs text-slate-400">Postman · Remote</span>
+                  </span>
+                </span>
+              </div>
 
-          {/* ---------- 3. You get ---------- */}
-          <Reveal delay={300}>
-            <div className={card}>
-              <StepHeader n={3} title="You get" />
-              <ul className="divide-y divide-white/5">
-                {RESULTS.map(({ icon: Icon, title, tag, tone }, i) => (
-                  <li
-                    key={title}
-                    style={{ transitionDelay: `${600 + i * 100}ms` }}
-                    className="flex translate-x-3 items-center gap-3 py-2.5 opacity-0 transition duration-500 first:pt-0 last:pb-0 group-data-visible:translate-x-0 group-data-visible:opacity-100"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-indigo-300">
-                      <Icon size={17} />
-                    </span>
-                    <span className="flex-1 text-sm font-semibold text-white">{title}</span>
-                    <span className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold ${tone}`}>{tag}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* Floating highlight: email awaiting approval (sm+) */}
+              <div
+                style={{ transitionDelay: "900ms" }}
+                className="absolute top-16 -right-2 hidden translate-y-3 items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3 opacity-0 shadow-xl transition duration-700 group-data-visible:translate-y-0 group-data-visible:opacity-100 sm:flex"
+              >
+                <span className="grid size-9 place-items-center rounded-xl bg-indigo-500/15 text-indigo-300">
+                  <Mail size={16} />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-white">Email drafted</span>
+                  <span className="block text-xs text-slate-400">Waiting for your approval</span>
+                </span>
+              </div>
             </div>
           </Reveal>
         </div>
 
         {/* ==================== Key numbers (one slim strip) ==================== */}
-        <Reveal delay={200} className="mx-auto mt-5 max-w-xl lg:max-w-none">
+        <Reveal delay={200} className="mt-14">
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
             {STATS.map((s) => (
-              <div key={s.label} className="flex flex-col items-center justify-center bg-ink-900 px-3 py-3 text-center">
-                <p className="text-gradient text-2xl font-extrabold">
+              <div key={s.label} className="flex flex-col items-center justify-center bg-ink-900 px-3 py-4 text-center">
+                <p className="text-gradient text-2xl font-extrabold sm:text-3xl">
                   {"value" in s ? <CountUp to={s.value!} suffix={s.suffix} /> : s.text}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">{s.label}</p>
+                <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">{s.label}</p>
               </div>
             ))}
           </div>

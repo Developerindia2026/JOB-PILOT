@@ -3,6 +3,9 @@
 /* `light:` variant — styles that apply only while <html data-theme="light"> */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
+/* `pin:` — screens big enough for pinned, scroll-driven sections (How it works) */
+@custom-variant pin (@media (min-width: 1024px) and (min-height: 640px));
+
 /* ==========================================================================
    JobPilot theme tokens — colours sampled from public/logo.png
    (electric blue → indigo → violet on a deep midnight background)

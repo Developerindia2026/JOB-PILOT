@@ -1,179 +1,546 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Radar, Send, SquareKanban, Upload } from "lucide-react";
+import {
+  BellRing,
+  CalendarClock,
+  Check,
+  FileText,
+  Mail,
+  Radar,
+  Search,
+  Send,
+  Sparkles,
+  SquareKanban,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { container } from "@/components/ui/styles";
 
-const STEPS = [
-  { icon: Upload, title: "Build your profile", text: "Upload your resume and set your roles, locations, salary and work-mode preferences." },
-  { icon: Radar, title: "Discover matched jobs", text: "Get a ranked feed of fresh jobs from every source, each with a clear compatibility score." },
-  { icon: Send, title: "Apply with confidence", text: "Generate tailored emails and cover letters. Review, edit, approve — then send." },
-  { icon: SquareKanban, title: "Track to the offer", text: "Follow every application, get reminders and see what's working in your analytics." },
+/* ==========================================================================
+   "How it works" — pinned, scroll-driven walkthrough.
+   Desktop (pin: ≥1024px wide and ≥640px tall): the section sticks to the
+   screen while the visitor scrolls; each quarter of the scroll shows the next
+   step — text on the left (with a dot rail), a live product screen on the
+   right with a floating notification.
+   Smaller screens: the same steps stacked, each with its own screen.
+   All product data shown is sample content.
+   ========================================================================== */
+
+type Step = {
+  nav: string;
+  navIcon: LucideIcon;
+  title: string;
+  text: string;
+  points: string[];
+  toast: { icon: LucideIcon; tone: string; title: string; detail: string };
+  Screen: () => React.ReactNode;
+};
+
+const STEPS: Step[] = [
+  {
+    nav: "Profile",
+    navIcon: UserRound,
+    title: "Build your profile",
+    text: "Upload your resume and set your roles, locations, salary and work-mode preferences.",
+    points: ["PDF or DOCX, parsed in seconds", "Your original is never overwritten", "Roles, cities, salary and work mode"],
+    toast: { icon: Check, tone: "bg-emerald-500/15 text-emerald-400", title: "Resume parsed", detail: "12 skills found" },
+    Screen: ProfileScreen,
+  },
+  {
+    nav: "Job feed",
+    navIcon: Radar,
+    title: "Discover matched jobs",
+    text: "Get a ranked feed of fresh jobs from every source, each with a clear compatibility score.",
+    points: ["LinkedIn, Naukri, Indeed and 10+ more", "De-duplicated and checked for freshness", "Every score explained"],
+    toast: { icon: Sparkles, tone: "bg-violet-500/15 text-violet-300", title: "New 92% match", detail: "Frontend Engineer · Postman" },
+    Screen: FeedScreen,
+  },
+  {
+    nav: "Emails",
+    navIcon: Mail,
+    title: "Apply with confidence",
+    text: "Generate tailored emails and cover letters. Review, edit, approve — then send.",
+    points: ["Formal or friendly tone", "You edit and approve every send", "Cover letters in one click"],
+    toast: { icon: Mail, tone: "bg-sky-500/15 text-sky-300", title: "Draft ready", detail: "Waiting for your approval" },
+    Screen: EmailScreen,
+  },
+  {
+    nav: "Applications",
+    navIcon: SquareKanban,
+    title: "Track to the offer",
+    text: "Follow every application, get reminders and see what's working in your analytics.",
+    points: ["Saved → Applied → Interview → Offer", "Follow-up and interview reminders", "Analytics on what's working"],
+    toast: { icon: BellRing, tone: "bg-amber-500/15 text-amber-300", title: "Interview reminder", detail: "CRED · Tomorrow, 11:00 AM" },
+    Screen: TrackScreen,
+  },
 ];
 
 const LAST = STEPS.length - 1;
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
+const PIN_QUERY = "(min-width: 1024px) and (min-height: 640px)";
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
-/* ==========================================================================
-   "How it works" — scroll-driven timeline.
-   The connecting line fills as the user scrolls and each step lights up when
-   the fill reaches it. Progress always reaches 100% while the steps are still
-   on screen, and stays at 100% once the section has been scrolled past.
-   Desktop: horizontal line. Mobile / tablet: vertical timeline.
-   ========================================================================== */
+// Staggered entrance for items inside a screen, played each time the screen becomes active
+const rise = "translate-y-2 opacity-0 transition duration-500 group-data-active/screen:translate-y-0 group-data-active/screen:opacity-100";
+const d = (ms: number) => ({ transitionDelay: `${ms}ms` });
+
 export default function HowItWorks() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLOListElement>(null);
-  // Only the step "level" lives in React state (changes ~5 times per scroll-through).
-  // The continuous 0 → 1 progress is written straight to a CSS variable, so scrolling
-  // never re-renders the section.
-  // level: -1 = nothing reached, 0..LAST = index of the last step the fill has reached
-  const [level, setLevel] = useState(-1);
-  const [complete, setComplete] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const root = rootRef.current;
-    const list = listRef.current;
-    if (!root || !list) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const pinned = matchMedia(PIN_QUERY);
     let frame = 0;
-    const desktop = window.matchMedia("(min-width: 1024px)");
 
-    const setProgress = (p: number) => {
-      root.style.setProperty("--p", p.toFixed(4));
-      root.style.setProperty("--tip", p > 0 && p < 1 ? "1" : "0");
-      setLevel(p <= 0 ? -1 : Math.min(LAST, Math.floor(p * LAST + 0.001)));
-      setComplete(p >= 1);
-    };
-
+    // Progress 0 → 1 across the pinned scroll distance; each step owns an equal slice
     const update = () => {
       frame = 0;
-      const vh = window.innerHeight;
-
-      if (desktop.matches) {
-        // Horizontal: starts when the row enters the lower part of the screen,
-        // completes by the time it reaches the upper-middle (fully visible).
-        const top = list.getBoundingClientRect().top;
-        setProgress(clamp((vh * 0.85 - top) / (vh * 0.45)));
-      } else {
-        // Vertical: the fill tip follows a line 60% down the screen,
-        // from the first icon's centre to the last icon's centre.
-        const icons = list.querySelectorAll<HTMLElement>("[data-step-icon]");
-        const first = icons[0].getBoundingClientRect();
-        const last = icons[icons.length - 1].getBoundingClientRect();
-        const start = first.top + first.height / 2;
-        const end = last.top + last.height / 2;
-        setProgress(clamp((vh * 0.6 - start) / (end - start)));
-      }
+      if (!pinned.matches) return;
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      setActive(Math.min(LAST, Math.floor(p * STEPS.length)));
     };
-
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    // Listen to scroll only while the timeline is near the viewport
+    // Listen to scroll only while the section is near the viewport
     let listening = false;
-    const start = () => {
-      if (listening) return;
-      listening = true;
-      window.addEventListener("scroll", schedule, { passive: true });
-    };
-    const stop = () => {
-      if (!listening) return;
-      listening = false;
-      window.removeEventListener("scroll", schedule);
-    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        schedule(); // settle the final state (0 above, 1 once scrolled past)
-        if (entry.isIntersecting) start();
-        else stop();
+        schedule();
+        if (entry.isIntersecting && !listening) {
+          listening = true;
+          window.addEventListener("scroll", schedule, { passive: true });
+        } else if (!entry.isIntersecting && listening) {
+          listening = false;
+          window.removeEventListener("scroll", schedule);
+        }
       },
-      { rootMargin: "50% 0px 50% 0px" },
+      { rootMargin: "20% 0px" },
     );
-    observer.observe(list);
-    schedule(); // correct state on load (e.g. page opened mid-scroll)
+    observer.observe(track);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      stop();
+      window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, []);
 
+  // Rail dots jump to the middle of that step's scroll slice
+  const goTo = (i: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const r = track.getBoundingClientRect();
+    const distance = r.height - window.innerHeight;
+    window.scrollTo({ top: window.scrollY + r.top + distance * ((i + 0.5) / STEPS.length) });
+  };
+
+  const toast = STEPS[active].toast;
+  const ToastIcon = toast.icon;
+
   return (
-    <section id="how-it-works" className="relative scroll-mt-20 py-20 sm:py-24">
-      <div className="absolute inset-x-0 top-1/2 -z-10 h-[32rem] -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(67_56_202/0.12),transparent)]" />
-      <div className={container}>
-        <SectionHeading
-          eyebrow="How it works"
-          title={
-            <>
-              From profile to offer in <span className="text-gradient">four steps</span>
-            </>
-          }
-        />
+    // `surface-dark` keeps this section on the dark palette even in light theme
+    <section id="how-it-works" className="surface-dark relative scroll-mt-0 bg-ink-950">
+      {/* ==================== Desktop: pinned scroll story ==================== */}
+      <div ref={trackRef} className="relative hidden h-[320vh] pin:block">
+        <div className="sticky top-0 flex h-dvh flex-col justify-center overflow-hidden pt-8">
+          {/* Background: faint grid + brand glow */}
+          <div className="bg-grid absolute inset-0 -z-10" />
+          <div className="absolute top-1/2 right-0 -z-10 h-[36rem] w-[52rem] -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(79_70_229/0.16),transparent)]" />
 
-        <div ref={rootRef} style={{ "--p": 0, "--tip": 0 } as React.CSSProperties} className="relative mx-auto max-w-md lg:max-w-none">
-          {/* ---------- Desktop: horizontal track + fill + glowing tip ---------- */}
-          <div aria-hidden className="absolute top-8 right-[12.5%] left-[12.5%] hidden h-0.5 -translate-y-1/2 rounded-full bg-white/10 lg:block">
-            <div className="h-full origin-left scale-x-(--p) rounded-full bg-linear-to-r from-brand-blue via-brand-indigo to-brand-violet" />
-            {/* Tip: a full-width track moved with transform, dot pinned to its left edge */}
-            <span className="absolute inset-0 translate-x-[calc(var(--p)*100%)] opacity-(--tip) transition-opacity duration-150">
-              <span className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-violet shadow-[0_0_14px_4px] shadow-violet-500/60" />
-            </span>
-          </div>
+          <div className={container}>
+            {/* Heading stays put while the steps change */}
+            <div className="mb-10 text-center xl:mb-12">
+              <p className="mb-3 inline-block rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs font-semibold tracking-widest text-indigo-300 uppercase">
+                How it works
+              </p>
+              <h2 className="text-4xl font-bold tracking-tight text-white xl:text-5xl">
+                From profile to offer in <span className="text-gradient">four steps</span>
+              </h2>
+            </div>
 
-          <ol ref={listRef} className="flex flex-col lg:grid lg:grid-cols-4 lg:gap-8">
+            <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-12 xl:gap-20">
+              {/* ---------- Left: dot rail + step copy ---------- */}
+              <div className="flex items-center gap-8">
+                <nav aria-label="How it works steps" className="flex flex-col items-center gap-3">
+                  {STEPS.map((s, i) => (
+                    <button
+                      key={s.title}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Step ${i + 1}: ${s.title}`}
+                      aria-current={i === active ? "step" : undefined}
+                      className="grid w-6 place-items-center py-1"
+                    >
+                      <span
+                        className={`block w-1.5 rounded-full transition-all duration-500 ${
+                          i === active ? "bg-brand h-9" : i < active ? "h-1.5 bg-indigo-400/70" : "h-1.5 bg-white/20 hover:bg-white/40"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </nav>
 
-          {STEPS.map(({ icon: Icon, title, text }, i) => {
-            const active = level >= i; // fill has reached this step
-            const done = i < LAST ? level >= i + 1 : complete; // fill has moved past it
+                {/* All steps share one grid cell; only the active one is visible */}
+                <div className="grid flex-1">
+                  {STEPS.map((s, i) => (
+                    <div
+                      key={s.title}
+                      aria-hidden={i !== active}
+                      className={`col-start-1 row-start-1 transition duration-500 ease-out ${
+                        i === active ? "translate-y-0 opacity-100" : i < active ? "pointer-events-none -translate-y-6 opacity-0" : "pointer-events-none translate-y-6 opacity-0"
+                      }`}
+                    >
+                      <StepCopy step={s} index={i} />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-            return (
-              <li key={title} className="relative flex gap-5 pb-10 last:pb-0 lg:flex-col lg:items-center lg:gap-0 lg:pb-0 lg:text-center">
-                {/* ---------- Mobile: vertical segment down to the next step ---------- */}
-                {i < LAST && (
-                  <span aria-hidden className="absolute top-16 bottom-0 left-8 w-0.5 -translate-x-1/2 rounded-full bg-white/10 lg:hidden">
-                    {/* Segment fill: clamp(progress × steps − i) via transform (no layout) */}
-                    <span
-                      style={{ "--seg": `clamp(0, calc(var(--p) * ${LAST} - ${i}), 1)` } as React.CSSProperties}
-                      className="block h-full w-full origin-top scale-y-(--seg) rounded-full bg-linear-to-b from-brand-blue to-brand-violet"
-                    />
-                  </span>
-                )}
+              {/* ---------- Right: product screen + floating notification ---------- */}
+              <div className="relative">
+                <div className="absolute -inset-8 -z-10 bg-[radial-gradient(closest-side,rgb(79_70_229/0.22),transparent)]" />
+                <Frame active={active}>
+                  {STEPS.map(({ title, Screen }, i) => (
+                    <div
+                      key={title}
+                      data-active={i === active || undefined}
+                      aria-hidden={i !== active}
+                      className={`group/screen col-start-1 row-start-1 transition duration-500 ease-out ${
+                        i === active ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-[0.98] opacity-0"
+                      }`}
+                    >
+                      <Screen />
+                    </div>
+                  ))}
+                </Frame>
 
-                {/* ---------- Icon: muted until the fill reaches it ---------- */}
+                {/* Re-mounts per step so it pops in again */}
                 <div
-                  data-step-icon
-                  className={`relative z-10 grid size-16 shrink-0 place-items-center rounded-2xl transition duration-500 lg:mb-6 ${
-                    active
-                      ? "bg-brand scale-100 text-white shadow-xl shadow-indigo-600/40"
-                      : "scale-90 border border-white/10 bg-ink-900 text-slate-500"
-                  }`}
+                  key={active}
+                  className="animate-fade-up absolute -bottom-10 -left-8 z-10 flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3 shadow-2xl shadow-indigo-950/30"
                 >
-                  <Icon size={26} />
-                  <span
-                    className={`absolute -top-2 -right-2 grid size-7 place-items-center rounded-full text-xs font-bold shadow-md transition duration-500 ${
-                      done ? "bg-emerald-500 text-[#fff]" : active ? "bg-[#fff] text-indigo-600" : "border border-white/10 bg-ink-800 text-slate-400"
-                    }`}
-                  >
-                    {done ? <Check size={14} strokeWidth={3} /> : i + 1}
+                  <span className={`grid size-9 place-items-center rounded-xl ${toast.tone}`}>
+                    <ToastIcon size={17} />
+                  </span>
+                  <span className="text-sm">
+                    <span className="block font-semibold text-white">{toast.title}</span>
+                    <span className="text-xs text-slate-400">{toast.detail}</span>
                   </span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                {/* ---------- Copy: fades up when active ---------- */}
-                <div className={`pt-2 transition duration-500 lg:pt-0 ${active ? "translate-y-0 opacity-100" : "translate-y-2 opacity-40"}`}>
-                  <h3 className="mb-2 text-lg font-bold text-white">{title}</h3>
-                  <p className="text-sm text-slate-400 lg:mx-auto lg:max-w-xs">{text}</p>
-                </div>
-              </li>
-            );
-          })}
-          </ol>
+      {/* ==================== Mobile / tablet / short screens: stacked ==================== */}
+      <div className="py-20 sm:py-24 pin:hidden">
+        <div className={container}>
+          <SectionHeading
+            eyebrow="How it works"
+            title={
+              <>
+                From profile to offer in <span className="text-gradient">four steps</span>
+              </>
+            }
+          />
+          <div className="space-y-16 sm:space-y-20">
+            {STEPS.map(({ title, Screen }, i) => (
+              <div key={title} className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
+                <Reveal from="left">
+                  <StepCopy step={STEPS[i]} index={i} />
+                </Reveal>
+                <Reveal from="right" delay={100}>
+                  <Frame active={i}>
+                    <div data-active className="group/screen col-start-1 row-start-1">
+                      <Screen />
+                    </div>
+                  </Frame>
+                </Reveal>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/* ---------- Step text (shared by both layouts) ---------- */
+function StepCopy({ step, index }: { step: Step; index: number }) {
+  return (
+    <div>
+      <p className="mb-5 flex items-center gap-3 text-sm text-slate-500">
+        <span className="bg-brand grid size-9 place-items-center rounded-xl text-sm font-bold text-white shadow-lg shadow-indigo-600/30">
+          {num(index)}
+        </span>
+        Step {index + 1} of {STEPS.length}
+      </p>
+      <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl xl:text-4xl">{step.title}</h3>
+      <p className="mt-4 text-base leading-relaxed text-slate-400 xl:text-lg">{step.text}</p>
+      <ul className="mt-6 space-y-2.5">
+        {step.points.map((p) => (
+          <li key={p} className="flex items-center gap-3 text-sm text-slate-300">
+            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
+              <Check size={12} strokeWidth={3} />
+            </span>
+            {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- App window: chrome + sidebar (active item follows the step) ---------- */
+function Frame({ active, children }: { active: number; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-900 text-left shadow-2xl shadow-indigo-950/40">
+      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
+        <span className="size-2.5 rounded-full bg-rose-400/70" />
+        <span className="size-2.5 rounded-full bg-amber-400/70" />
+        <span className="size-2.5 rounded-full bg-emerald-400/70" />
+        <span className="ml-3 truncate text-xs text-slate-500">
+          Workspace / <span className="text-slate-300">{STEPS[active].nav}</span>
+        </span>
+        <span className="ml-auto hidden items-center gap-1.5 rounded-md bg-white/5 px-2.5 py-1 text-[11px] text-slate-500 sm:flex">
+          <Search size={12} /> Search jobs, companies
+        </span>
+      </div>
+      <div className="flex h-[340px] xl:h-[360px]">
+        <aside className="hidden w-40 shrink-0 border-r border-white/10 p-3 sm:block">
+          <p className="mb-2 px-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">JobPilot</p>
+          <ul className="space-y-1 text-xs">
+            {STEPS.map(({ nav, navIcon: Icon }, i) => (
+              <li
+                key={nav}
+                className={`relative flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors duration-500 ${
+                  i === active ? "bg-white/10 text-white" : "text-slate-500"
+                }`}
+              >
+                {i === active && <span className="bg-brand absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full" />}
+                <Icon size={14} /> {nav}
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <div className="grid min-w-0 flex-1 p-4 sm:p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Product screens (sample data)
+   ========================================================================== */
+
+function ScreenHeader({ title, sub, badge }: { title: string; sub: string; badge?: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-bold text-white">{title}</p>
+        <p className="truncate text-[11px] text-slate-400">{sub}</p>
+      </div>
+      {badge}
+    </div>
+  );
+}
+
+function ProfileScreen() {
+  return (
+    <div className="text-xs">
+      <ScreenHeader
+        title="Your profile"
+        sub="Matches get sharper as you add detail"
+        badge={<span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">82% complete</span>}
+      />
+
+      <div style={d(80)} className={`${rise} flex items-center gap-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-3`}>
+        <span className="bg-brand grid size-9 shrink-0 place-items-center rounded-lg text-white">
+          <FileText size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold text-white">Priya_Sharma_Resume.pdf</p>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
+            <div className="bg-brand h-full origin-left scale-x-0 rounded-full transition-transform delay-200 duration-1000 group-data-active/screen:scale-x-100" />
+          </div>
+        </div>
+        <Check size={16} className="shrink-0 text-emerald-400" />
+      </div>
+
+      <p style={d(180)} className={`${rise} mt-4 mb-2 text-[11px] font-semibold text-slate-400`}>
+        Skills found
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {["React", "TypeScript", "Node.js", "REST APIs", "Git", "Tailwind", "+6"].map((s, i) => (
+          <span key={s} style={d(220 + i * 50)} className={`${rise} rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-slate-300`}>
+            {s}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {[
+          ["Target role", "Frontend Engineer"],
+          ["Location", "Bengaluru · Remote"],
+          ["Salary", "₹18–24 LPA"],
+          ["Work mode", "Hybrid"],
+        ].map(([k, v], i) => (
+          <div key={k} style={d(450 + i * 70)} className={`${rise} rounded-lg bg-white/[0.04] px-3 py-2`}>
+            <p className="text-[10px] text-slate-500">{k}</p>
+            <p className="truncate font-semibold text-white">{v}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const JOBS = [
+  { role: "Frontend Engineer", company: "Postman", meta: "Remote", source: "LinkedIn", score: 92 },
+  { role: "Full Stack Developer", company: "CRED", meta: "Bengaluru · Hybrid", source: "Wellfound", score: 86 },
+  { role: "UI Engineer", company: "Swiggy", meta: "Remote", source: "Indeed", score: 83 },
+  { role: "React Developer", company: "Zoho", meta: "Chennai · On-site", source: "Naukri", score: 78 },
+];
+const scoreTone = (s: number) =>
+  s >= 85 ? "bg-emerald-500/15 text-emerald-300" : s >= 80 ? "bg-indigo-500/20 text-indigo-200" : "bg-amber-500/15 text-amber-300";
+
+function FeedScreen() {
+  return (
+    <div className="text-xs">
+      <ScreenHeader title="Matched jobs" sub="24 new today from 6 sources" />
+      <div style={d(60)} className={`${rise} mb-3 flex gap-1.5`}>
+        {["All 24", "Remote 9", "Hybrid 11"].map((f, i) => (
+          <span
+            key={f}
+            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+              i === 0 ? "border-indigo-400/50 bg-indigo-500/15 text-indigo-200" : "border-white/10 text-slate-400"
+            }`}
+          >
+            {f}
+          </span>
+        ))}
+      </div>
+      <ul className="divide-y divide-white/5 rounded-xl border border-white/10 bg-white/[0.02]">
+        {JOBS.map((j, i) => (
+          <li key={j.company} style={d(140 + i * 90)} className={`${rise} flex items-center gap-3 px-3 py-2.5`}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink-800 text-sm font-bold text-indigo-200">{j.company[0]}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-white">{j.role}</p>
+              <p className="truncate text-[11px] text-slate-400">
+                {j.company} · {j.meta}
+              </p>
+            </div>
+            <span className="hidden rounded-md bg-white/5 px-2 py-0.5 text-[10px] text-slate-400 md:inline">{j.source}</span>
+            <span className={`rounded-md px-2 py-1 text-[11px] font-bold ${scoreTone(j.score)}`}>{j.score}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function EmailScreen() {
+  return (
+    <div className="flex h-full flex-col text-xs">
+      <ScreenHeader
+        title="Application email"
+        sub="Frontend Engineer · Postman"
+        badge={
+          <span className="flex shrink-0 rounded-lg border border-white/10 bg-white/5 p-0.5 text-[11px]">
+            <span className="bg-brand rounded-md px-2 py-0.5 font-semibold text-white">Formal</span>
+            <span className="px-2 py-0.5 text-slate-400">Friendly</span>
+          </span>
+        }
+      />
+      <div className="flex-1 rounded-xl border border-white/10 bg-white/[0.02]">
+        <p style={d(60)} className={`${rise} border-b border-white/5 px-3 py-2 text-slate-400`}>
+          <span className="text-slate-500">To:</span> Hiring team, Postman
+        </p>
+        <p style={d(120)} className={`${rise} border-b border-white/5 px-3 py-2 text-slate-400`}>
+          <span className="text-slate-500">Subject:</span> <span className="text-white">Application for Frontend Engineer</span>
+        </p>
+        <div className="space-y-2 px-3 py-3 leading-relaxed text-slate-300">
+          <p style={d(200)} className={rise}>
+            Hi Ananya,
+          </p>
+          <p style={d(280)} className={rise}>
+            I&apos;m excited to apply for the Frontend Engineer role. Over the last 2 years I&apos;ve built{" "}
+            <span className="rounded bg-emerald-500/10 px-1 text-emerald-300">React</span> and{" "}
+            <span className="rounded bg-emerald-500/10 px-1 text-emerald-300">TypeScript</span> apps used by thousands of users…
+          </p>
+          <div style={d(360)} className={`${rise} space-y-1.5 pt-1`}>
+            <span className="block h-1.5 w-11/12 rounded-full bg-white/10" />
+            <span className="block h-1.5 w-3/4 rounded-full bg-white/10" />
+          </div>
+        </div>
+      </div>
+      <div style={d(440)} className={`${rise} mt-3 flex items-center gap-2`}>
+        <span className="flex items-center gap-1 text-[11px] text-slate-500">
+          <Sparkles size={12} className="text-violet-300" /> Drafted by AI · 2 credits
+        </span>
+        <span className="ml-auto rounded-lg border border-white/10 px-3 py-1.5 font-semibold text-slate-300">Edit</span>
+        <span className="bg-brand flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold text-white">
+          <Send size={12} /> Approve & send
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const BOARD = [
+  { stage: "Saved", color: "bg-slate-400", jobs: ["Swiggy", "Zoho"] },
+  { stage: "Applied", color: "bg-brand-blue", jobs: ["Razorpay", "Groww"] },
+  { stage: "Interview", color: "bg-brand-violet", jobs: ["CRED"] },
+  { stage: "Offer", color: "bg-emerald-400", jobs: ["Meesho"] },
+];
+
+function TrackScreen() {
+  return (
+    <div className="flex h-full flex-col text-xs">
+      <ScreenHeader
+        title="Applications"
+        sub="6 active · 1 offer"
+        badge={<span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">+18% replies</span>}
+      />
+      <div className="grid flex-1 grid-cols-4 gap-2">
+        {BOARD.map((col, c) => (
+          <div key={col.stage} className="rounded-xl bg-white/[0.03] p-2">
+            <p className="mb-2 flex items-center gap-1.5 truncate text-[10px] font-semibold text-slate-400">
+              <span className={`size-1.5 shrink-0 rounded-full ${col.color}`} /> {col.stage}
+            </p>
+            <div className="space-y-1.5">
+              {col.jobs.map((j, k) => (
+                <div
+                  key={j}
+                  style={d(100 + c * 120 + k * 60)}
+                  className={`${rise} truncate rounded-lg border bg-ink-800 px-2 py-2 text-[11px] text-slate-300 ${
+                    c === 3 ? "border-emerald-400/30 text-emerald-300" : "border-white/10"
+                  }`}
+                >
+                  {j}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={d(620)} className={`${rise} mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5`}>
+        <CalendarClock size={16} className="shrink-0 text-violet-300" />
+        <span className="min-w-0 flex-1 truncate">
+          <span className="font-semibold text-white">Interview · CRED</span>
+          <span className="text-slate-400"> · Tomorrow, 11:00 AM</span>
+        </span>
+        <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10px] text-slate-400">Reminder on</span>
+      </div>
+    </div>
   );
 }
