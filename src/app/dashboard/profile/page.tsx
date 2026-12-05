@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import ProfileForm from "@/components/dashboard/ProfileForm";
 import { PageHeader, Progress } from "@/components/dashboard/ui";
-import { USER } from "@/data/dashboard";
+
+// No data source yet: filled in once the profile is loaded from the database
+const USER = { name: "", initials: "", designation: "", email: "", profileCompletion: 0 };
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -16,7 +18,7 @@ export default function ProfilePage() {
         <div className="flex-1">
           <p className="text-lg font-semibold text-white">{USER.name}</p>
           <p className="text-sm text-slate-400">
-            {USER.designation} · {USER.email}
+            {[USER.designation, USER.email].filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className="sm:w-56">

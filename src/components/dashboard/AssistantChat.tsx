@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, FileSearch, MessageSquare, Mic, Radar, SquarePen, Sparkles, SquareKanban, Target } from "lucide-react";
 import { CompanyLogo, ScoreBadge } from "./ui";
-import { APPLICATIONS, CONVERSATIONS, JOBS, USER, type Job } from "@/data/dashboard";
+
+type Job = { id: string; title: string; company: string; mode: string; salary: string; score: number };
+
+// No data source yet: these stay empty until they are loaded from the database
+const USER = { firstName: "" };
+const JOBS: Job[] = [];
+const APPLICATIONS: { role: string; company: string; nextStep?: string }[] = [];
+const CONVERSATIONS: string[] = [];
 
 /* ==========================================================================
    AI career assistant — Gemini-style chat.
@@ -15,7 +22,7 @@ type Msg = { id: number; role: "user" | "assistant"; text: string; jobs?: Job[];
 const GREETING: Msg = {
   id: 0,
   role: "assistant",
-  text: `Hey ${USER.firstName}! 👋 I'm your JobPilot career assistant. I can find jobs that fit you, compare your resume with a role, prepare you for interviews and keep track of your applications. What would you like to do today?`,
+  text: `Hey${USER.firstName ? ` ${USER.firstName}` : ""}! 👋 I'm your JobPilot career assistant. I can find jobs that fit you, compare your resume with a role, prepare you for interviews and keep track of your applications. What would you like to do today?`,
 };
 
 const SUGGESTIONS = [
@@ -30,7 +37,8 @@ function reply(q: string): Omit<Msg, "id" | "role"> {
   const t = q.toLowerCase();
   if (/(job|remote|react|role|opening)/.test(t) && !/(compare|resume)/.test(t)) {
     const jobs = JOBS.filter((j) => j.mode === "Remote").slice(0, 3);
-    return { text: `I searched 8 sources and found ${jobs.length} remote roles that fit your React and TypeScript experience. Here are the best matches:`, jobs };
+    if (jobs.length === 0) return { text: "I couldn't find any matching remote roles yet. Try again once new jobs have been discovered." };
+    return { text: `I found ${jobs.length} remote roles that fit your experience. Here are the best matches:`, jobs };
   }
   if (/(compare|resume|cv)/.test(t)) {
     return {
@@ -46,6 +54,7 @@ function reply(q: string): Omit<Msg, "id" | "role"> {
   }
   if (/(application|pending|track|status)/.test(t)) {
     const pending = APPLICATIONS.filter((a) => a.nextStep).slice(0, 4);
+    if (pending.length === 0) return { text: "You don't have any applications that need attention right now." };
     return { text: `You have ${pending.length} applications that need attention:`, list: pending.map((a) => `${a.role} at ${a.company} — ${a.nextStep}`) };
   }
   if (/(interview|prepare|prep)/.test(t)) {
@@ -143,7 +152,7 @@ export default function AssistantChat() {
         >
           <SquarePen size={16} /> New chat
         </button>
-        <p className="px-3 pt-2 pb-1 text-xs font-semibold text-slate-500">Recent</p>
+        {CONVERSATIONS.length > 0 && <p className="px-3 pt-2 pb-1 text-xs font-semibold text-slate-500">Recent</p>}
         {CONVERSATIONS.map((c) => (
           <button
             key={c}

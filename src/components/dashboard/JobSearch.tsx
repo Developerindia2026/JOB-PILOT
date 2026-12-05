@@ -18,7 +18,30 @@ import {
 } from "lucide-react";
 import Toast from "./Toast";
 import { Badge, CompanyLogo, ScoreBadge, btnBrand, btnSecondary, inputClass } from "./ui";
-import { JOBS, JOB_SOURCES, USER, type Job } from "@/data/dashboard";
+
+type Job = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  mode: "Remote" | "Hybrid" | "On-site";
+  type: "Full-time" | "Internship" | "Part-time" | "Contract";
+  experience: string;
+  salary: string;
+  source: string;
+  posted: string;
+  postedDays: number;
+  score: number;
+  matched: string[];
+  missing: string[];
+  summary: string;
+};
+
+const JOB_SOURCES = ["LinkedIn", "Indeed", "Naukri", "Glassdoor", "Wellfound", "Internshala", "Remote OK", "Company site"];
+
+// No data source yet: these stay empty until they are loaded from the database
+const JOBS: Job[] = [];
+const USER = { name: "" };
 
 // Application email flow per job: generate → review → send
 type EmailStatus = "idle" | "generating" | "ready" | "sending" | "sent";
@@ -43,8 +66,8 @@ export default function JobSearch() {
   const [source, setSource] = useState("");
   const [posted, setPosted] = useState(99);
   const [sort, setSort] = useState<"match" | "recent">("match");
-  const [saved, setSaved] = useState<string[]>(["cred-fs"]);
-  const [selectedId, setSelectedId] = useState(JOBS[0].id);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState(JOBS[0]?.id ?? "");
   const [detailOpen, setDetailOpen] = useState(false); // mobile slide-over
   const [filtersOpen, setFiltersOpen] = useState(false); // mobile filter panel
   const [emails, setEmails] = useState<Record<string, EmailStatus>>({});
@@ -358,7 +381,7 @@ function JobDetail({
           <p className="truncate text-slate-400">
             <span className="text-slate-500">Subject:</span>{" "}
             <span className="text-white">
-              Application for {job.title} — {USER.name}
+              Application for {job.title}{USER.name && ` — ${USER.name}`}
             </span>
           </p>
           <p className="mt-2 line-clamp-2 text-slate-400">

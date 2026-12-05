@@ -5,7 +5,46 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CalendarClock, Check, Columns3, List, Mail, Plus, Search, StickyNote, User, X } from "lucide-react";
 import Toast from "./Toast";
 import { Badge, CompanyLogo, PageHeader, btnBrand, btnSecondary, inputClass, labelClass, type Tone } from "./ui";
-import { APPLICATIONS, JOB_SOURCES, PIPELINE_STAGES, type Application, type ApplicationStatus } from "@/data/dashboard";
+
+type ApplicationStatus =
+  | "Saved"
+  | "Interested"
+  | "Preparing"
+  | "Applied"
+  | "Assessment"
+  | "Interview Scheduled"
+  | "Interview Completed"
+  | "Rejected"
+  | "Offer Received"
+  | "Accepted"
+  | "Withdrawn";
+
+type Application = {
+  id: string;
+  role: string;
+  company: string;
+  status: ApplicationStatus;
+  source: string;
+  date: string;
+  nextStep?: string;
+  recruiter?: string;
+  events: [string, string][]; // [label, date]
+};
+
+const JOB_SOURCES = ["LinkedIn", "Indeed", "Naukri", "Glassdoor", "Wellfound", "Internshala", "Remote OK", "Company site"];
+
+// Board columns group the detailed statuses into stages
+const PIPELINE_STAGES: { stage: string; statuses: ApplicationStatus[] }[] = [
+  { stage: "Saved", statuses: ["Saved", "Interested", "Preparing"] },
+  { stage: "Applied", statuses: ["Applied"] },
+  { stage: "Assessment", statuses: ["Assessment"] },
+  { stage: "Interviewing", statuses: ["Interview Scheduled", "Interview Completed"] },
+  { stage: "Offer", statuses: ["Offer Received", "Accepted"] },
+  { stage: "Closed", statuses: ["Rejected", "Withdrawn"] },
+];
+
+// No data source yet: starts empty until applications are loaded from the database
+const APPLICATIONS: Application[] = [];
 
 /* ---------- Status → badge colour ---------- */
 const STATUS_TONE: Record<ApplicationStatus, Tone> = {

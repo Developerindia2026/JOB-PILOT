@@ -4,7 +4,22 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Info, Lightbulb, Mail, X } from "lucide-react";
 import { Badge, Card, CompanyLogo, btnBrand, inputClass, labelClass, scoreTone } from "./ui";
-import { JOBS, RESUMES } from "@/data/dashboard";
+
+type Job = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  mode: "Remote" | "Hybrid" | "On-site";
+  experience: string;
+  score: number;
+  matched: string[];
+  missing: string[];
+};
+
+// No data source yet: these stay empty until they are loaded from the database
+const JOBS: Job[] = [];
+const RESUMES: { id: string; name: string; label: string }[] = [];
 
 /* Weighted criteria used by the deterministic part of the matching engine.
    Sample scores are derived from the job's overall score for the preview. */
@@ -19,9 +34,22 @@ const CRITERIA = [
 const RING_COLORS = { green: "#34d399", indigo: "#7c6bff", amber: "#fbbf24" } as const;
 
 export default function MatchAnalysis() {
-  const [jobId, setJobId] = useState(JOBS[1].id);
-  const [resumeId, setResumeId] = useState(RESUMES[0].id);
-  const job = JOBS.find((j) => j.id === jobId)!;
+  const [jobId, setJobId] = useState(JOBS[0]?.id ?? "");
+  const [resumeId, setResumeId] = useState(RESUMES[0]?.id ?? "");
+  const job = JOBS.find((j) => j.id === jobId);
+
+  if (!job) {
+    return (
+      <Card className="text-center">
+        <p className="font-semibold text-white">No jobs to analyse yet</p>
+        <p className="mt-1 text-sm text-slate-400">Save a job and upload a resume to see how well you match.</p>
+        <Link href="/dashboard/jobs" className={`${btnBrand} mt-5`}>
+          Find jobs
+        </Link>
+      </Card>
+    );
+  }
+
   const tone = scoreTone(job.score) as keyof typeof RING_COLORS;
 
   return (
@@ -129,7 +157,7 @@ export default function MatchAnalysis() {
             <p className="text-sm leading-relaxed text-slate-300">
               You cover {job.matched.length} of {job.matched.length + job.missing.length} core requirements, including{" "}
               {job.matched.slice(0, 2).join(" and ")}. Your experience fits the {job.experience} range, and {job.mode.toLowerCase()} work
-              matches your preferences. The biggest gap is {job.missing[0]}.
+              matches your preferences. {job.missing.length > 0 && <>The biggest gap is {job.missing[0]}.</>}
             </p>
           </div>
         </Card>

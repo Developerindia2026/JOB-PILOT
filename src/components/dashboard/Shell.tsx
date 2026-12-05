@@ -24,7 +24,16 @@ import {
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { NOTIFICATIONS, USER } from "@/data/dashboard";
+
+// No data source yet: filled in once the account is loaded from the database
+const USER = {
+  name: "",
+  initials: "",
+  email: "",
+  designation: "",
+  credits: { available: 0, monthly: 0, resetsIn: "—" },
+};
+const NOTIFICATIONS: { id: string; title: string; time: string; unread: boolean }[] = [];
 
 /* ---------- Sidebar navigation (one entry per product module) ---------- */
 const NAV_GROUPS = [
@@ -70,7 +79,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [menu, setMenu] = useState<"notifications" | "account" | null>(null); // top-bar dropdowns
 
   const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href));
-  const creditPercent = (USER.credits.available / USER.credits.monthly) * 100;
+  const creditPercent = USER.credits.monthly > 0 ? (USER.credits.available / USER.credits.monthly) * 100 : 0;
 
   return (
     <div className="min-h-dvh lg:pl-64">
@@ -126,7 +135,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
             <div className="bg-brand h-full rounded-full" style={{ width: `${creditPercent}%` }} />
           </div>
-          <p className="mt-2 text-xs text-slate-500">Pro plan · resets in {USER.credits.resetsIn}</p>
+          <p className="mt-2 text-xs text-slate-500">Resets in {USER.credits.resetsIn}</p>
         </Link>
       </aside>
 
@@ -159,11 +168,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 className="relative grid size-10 place-items-center rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
                 <Bell size={20} />
-                <span className="absolute top-2 right-2 size-2 rounded-full bg-rose-400 ring-2 ring-ink-950" />
+                {NOTIFICATIONS.some((n) => n.unread) && (
+                  <span className="absolute top-2 right-2 size-2 rounded-full bg-rose-400 ring-2 ring-ink-950" />
+                )}
               </button>
               {menu === "notifications" && (
                 <div className="animate-fade-up absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-2xl">
                   <p className="px-3 py-2 text-sm font-semibold text-white">Notifications</p>
+                  {NOTIFICATIONS.length === 0 && <p className="px-3 py-2 text-sm text-slate-400">You&apos;re all caught up.</p>}
                   {NOTIFICATIONS.map((n) => (
                     <div key={n.id} className="flex gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5">
                       <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.unread ? "bg-indigo-400" : "bg-transparent"}`} />

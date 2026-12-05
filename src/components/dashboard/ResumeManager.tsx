@@ -3,18 +3,32 @@
 import { useState } from "react";
 import { Copy, Download, FileText, MoreHorizontal, ShieldCheck, Sparkles, Star, UploadCloud } from "lucide-react";
 import { Badge, Card, btnBrand, btnSecondary } from "./ui";
-import { PARSED_RESUME, RESUMES, RESUME_SUGGESTIONS } from "@/data/dashboard";
+
+type Resume = { id: string; name: string; label: string; updated: string; size: string; ats: number; isDefault: boolean };
+type ParsedResume = {
+  summary: string;
+  skills: string[];
+  experience: { role: string; company: string; period: string }[];
+  education: { degree: string; school: string; period: string }[];
+  projects: string[];
+  certifications: string[];
+};
+
+// No data source yet: these stay empty until they are loaded from the database
+const RESUMES: Resume[] = [];
+const PARSED_RESUME: ParsedResume = { summary: "", skills: [], experience: [], education: [], projects: [], certifications: [] };
+const RESUME_SUGGESTIONS: { title: string; text: string; impact: string }[] = [];
 
 const TABS = ["Overview", "Skills", "Experience", "Education & more"] as const;
 const IMPACT_TONE = { High: "rose", Medium: "amber", Low: "slate" } as const;
 const MAX_MB = 5;
 
 export default function ResumeManager() {
-  const [selectedId, setSelectedId] = useState(RESUMES[0].id);
+  const [selectedId, setSelectedId] = useState(RESUMES[0]?.id ?? "");
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const [file, setFile] = useState<{ name: string; error?: string } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const resume = RESUMES.find((r) => r.id === selectedId)!;
+  const resume = RESUMES.find((r) => r.id === selectedId);
 
   // Client-side validation only — the upload itself is wired in the backend phase
   const handleFile = (f?: File) => {
@@ -55,6 +69,7 @@ export default function ResumeManager() {
 
         {/* ---------- Versions ---------- */}
         <Card title="Your resumes" description={`${RESUMES.length} of 5 versions used`}>
+          {RESUMES.length === 0 && <p className="text-sm text-slate-400">No resumes uploaded yet.</p>}
           <ul className="space-y-2">
             {RESUMES.map((r) => (
               <li key={r.id}>
@@ -82,6 +97,13 @@ export default function ResumeManager() {
       </div>
 
       {/* ---------- Parsed details ---------- */}
+      {!resume ? (
+        <Card className="flex flex-col items-center justify-center text-center xl:col-span-2">
+          <FileText size={28} className="text-indigo-300" />
+          <p className="mt-3 font-semibold text-white">No resume selected</p>
+          <p className="mt-1 text-sm text-slate-400">Upload a resume to see its parsed details and AI suggestions.</p>
+        </Card>
+      ) : (
       <Card className="xl:col-span-2">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -131,7 +153,7 @@ export default function ResumeManager() {
                 {[
                   ["ATS score", `${resume.ats}/100`],
                   ["Skills found", PARSED_RESUME.skills.length],
-                  ["Experience", "2+ years"],
+                  ["Experience", PARSED_RESUME.experience.length > 0 ? `${PARSED_RESUME.experience.length} roles` : "—"],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-white/[0.03] p-4">
                     <p className="text-xs text-slate-500">{k}</p>
@@ -208,6 +230,7 @@ export default function ResumeManager() {
           </p>
         </div>
       </Card>
+      )}
     </div>
   );
 }

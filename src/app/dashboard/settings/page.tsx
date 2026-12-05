@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Mail, ShieldCheck, Trash2 } from "lucide-react";
 import Toggle from "@/components/dashboard/Toggle";
 import { Badge, Card, PageHeader, btnSecondary, inputClass, labelClass } from "@/components/dashboard/ui";
-import { USER } from "@/data/dashboard";
+
+// No data source yet: filled in once the account is loaded from the database
+const USER = { email: "" };
 
 export const metadata: Metadata = { title: "Settings" };
 

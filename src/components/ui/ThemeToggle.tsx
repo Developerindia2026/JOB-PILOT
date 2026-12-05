@@ -1,15 +1,59 @@
-"use client";
+'use client';
 
-import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
-import { DEFAULT_THEME, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
+import { useSyncExternalStore } from 'react';
+import { Moon, Sun } from 'lucide-react';
+
+type Theme = 'dark' | 'light';
+
+// Must match the key used by the inline script in app/layout.tsx
+const THEME_STORAGE_KEY = 'jobpilot-theme';
+const DEFAULT_THEME: Theme = 'light';
+
+function getTheme(): Theme {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+/* Apply a theme, save it, and cross-fade between themes where the browser supports it. */
+function setTheme(theme: Theme) {
+  const apply = () => document.documentElement.setAttribute('data-theme', theme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Private mode / storage disabled: the theme still applies for this visit
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'startViewTransition' in document) {
+    document.startViewTransition(apply);
+  } else {
+    apply();
+  }
+}
+
+/* Subscribe to theme changes (this tab via the <html> attribute, other tabs via storage). */
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === THEME_STORAGE_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
+      document.documentElement.setAttribute('data-theme', e.newValue);
+    }
+  };
+  window.addEventListener('storage', onStorage);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('storage', onStorage);
+  };
+}
 
 /* Sun / moon button that flips the site between dark and light.
    The visible icon is chosen in CSS from <html data-theme>, so it is correct on
    the very first paint (no hydration flicker). React state only drives the label. */
-export default function ThemeToggle({ className = "" }: { className?: string }) {
+export default function ThemeToggle({ className = '' }: { className?: string }) {
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
-  const next = theme === "dark" ? "light" : "dark";
+  const next = theme === 'dark' ? 'light' : 'dark';
 
   return (
     <button

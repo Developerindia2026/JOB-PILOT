@@ -4,7 +4,9 @@ import { useCallback, useRef, useState } from "react";
 import { Check, Eye, LoaderCircle, PencilLine, Save, Sparkles, Undo2 } from "lucide-react";
 import Toast from "./Toast";
 import { btnBrand } from "./ui";
-import { USER } from "@/data/dashboard";
+
+// No data source yet: filled in once the profile is loaded from the database
+const USER = { name: "", email: "", designation: "" };
 
 /* ==========================================================================
    Application email template — written once, used for every application.
@@ -24,12 +26,12 @@ const EMPTY: Template = { subject: "", body: "" };
 function enhance({ body }: Template): Template {
   const intro = body.trim().split("\n").find((l) => l.trim().length > 30)?.trim();
   return {
-    subject: `Application for {designation} — ${USER.name}`,
+    subject: USER.name ? `Application for {designation} — ${USER.name}` : "Application for {designation}",
     body: [
       "Dear Hiring Manager,",
       "",
       "I'm excited to apply for the {designation} role at {company_name}. " +
-        (intro && !intro.includes("{") ? intro : `As a ${USER.designation}, I build responsive, accessible and high-performing web applications.`),
+        (intro && !intro.includes("{") ? intro : `${USER.designation ? `As a ${USER.designation}, ` : ""}I build responsive, accessible and high-performing web applications.`),
       "",
       "I enjoy owning features end to end, collaborating closely with design and product, and shipping work that makes a real difference for users. I'd love to bring that same energy to the team at {company_name}.",
       "",

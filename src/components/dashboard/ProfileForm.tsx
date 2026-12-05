@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Card, btnBrand, btnSecondary, inputClass, labelClass } from "./ui";
-import { PARSED_RESUME, USER } from "@/data/dashboard";
+
+// No data source yet: filled in once the profile is loaded from the database
+const USER = { name: "", email: "", designation: "" };
+const PARSED_RESUME: { skills: string[] } = { skills: [] };
 
 const WORK_MODES = ["Remote", "Hybrid", "On-site"];
 const EMPLOYMENT = ["Full-time", "Internship", "Part-time", "Contract"];

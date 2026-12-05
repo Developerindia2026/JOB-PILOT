@@ -3,13 +3,18 @@ import { Coins, Download } from "lucide-react";
 import { BuyCreditsButton, UpdatePlanButton } from "@/components/dashboard/BillingActions";
 import CancelPlan from "@/components/dashboard/CancelPlan";
 import { Badge, Card, PageHeader, Progress } from "@/components/dashboard/ui";
-import { CREDIT_HISTORY, INVOICES, RESUMES, USER } from "@/data/dashboard";
 import { CREDIT_COSTS, PLANS, formatINR } from "@/config/pricing";
 
 export const metadata: Metadata = { title: "Billing & credits" };
 
+// No data source yet: these stay empty until they are loaded from the database
+const USER = { plan: "pro" as const, credits: { available: 0, monthly: 0, resetsIn: "—" } };
+const RESUMES: unknown[] = [];
+const CREDIT_HISTORY: { id: string; operation: string; credits: number; balance: number; date: string }[] = [];
+const INVOICES: { id: string; plan: string; amount: number; date: string; status: string }[] = [];
+
 // Sample subscription record (comes from user_subscriptions later)
-const SUBSCRIPTION = { status: "active", interval: "monthly" as const, nextBilling: "13 Dec 2026", periodEnd: "12 Dec 2026", method: "UPI · priya@okaxis" };
+const SUBSCRIPTION = { status: "active", interval: "monthly" as const, nextBilling: "13 Dec 2026", periodEnd: "12 Dec 2026", method: "—" };
 
 export default function BillingPage() {
   const plan = PLANS.find((p) => p.id === USER.plan)!;
@@ -19,8 +24,8 @@ export default function BillingPage() {
   const USAGE = [
     { label: "AI credits used", used: monthly - available, limit: monthly },
     { label: "Resume versions", used: RESUMES.length, limit: 5 },
-    { label: "Saved jobs", used: 36, limit: null },
-    { label: "Tracked applications", used: 9, limit: null },
+    { label: "Saved jobs", used: 0, limit: null },
+    { label: "Tracked applications", used: 0, limit: null },
   ];
 
   return (
@@ -77,7 +82,7 @@ export default function BillingPage() {
             <span className="text-lg font-medium text-slate-500"> / {monthly}</span>
           </p>
           <p className="mt-1 mb-4 text-sm text-slate-400">Resets in {resetsIn} · unused credits don&apos;t roll over</p>
-          <Progress value={(available / monthly) * 100} />
+          <Progress value={monthly > 0 ? (available / monthly) * 100 : 0} />
           <BuyCreditsButton className="mt-5 w-full" />
         </Card>
 

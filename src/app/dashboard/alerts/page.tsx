@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { BellRing, CalendarClock, Clock, Mail, Plus, Trash2 } from "lucide-react";
 import Toggle from "@/components/dashboard/Toggle";
 import { Badge, Card, PageHeader, btnBrand, btnSecondary } from "@/components/dashboard/ui";
-import { JOB_ALERTS, REMINDERS } from "@/data/dashboard";
+
+// No data source yet: these stay empty until they are loaded from the database
+const JOB_ALERTS: { id: string; name: string; query: string; frequency: string; newCount: number; active: boolean }[] = [];
+const REMINDERS: { id: string; type: string; title: string; when: string }[] = [];
 
 export const metadata: Metadata = { title: "Alerts & reminders" };
 
@@ -32,6 +35,7 @@ export default function AlertsPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* ---------- Saved search alerts ---------- */}
         <Card title="Job alerts" description="Scheduled searches across all sources" className="xl:col-span-2">
+          {JOB_ALERTS.length === 0 && <p className="text-sm text-slate-400">No job alerts yet.</p>}
           <ul className="space-y-3">
             {JOB_ALERTS.map((a) => (
               <li key={a.id} className="flex flex-col gap-4 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center">
@@ -67,6 +71,7 @@ export default function AlertsPage() {
             </button>
           }
         >
+          {REMINDERS.length === 0 && <p className="text-sm text-slate-400">No reminders yet.</p>}
           <ul className="space-y-4">
             {REMINDERS.map((r) => (
               <li key={r.id} className="flex gap-3">

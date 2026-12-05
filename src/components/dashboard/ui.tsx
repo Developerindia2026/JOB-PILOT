@@ -102,13 +102,13 @@ export function ScoreBadge({ score }: { score: number }) {
 /* ---------- Progress bar ---------- */
 export function Progress({ value, className = "" }: { value: number; className?: string }) {
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-white/10 ${className}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-      <div className="bg-brand h-full rounded-full" style={{ width: `${Math.min(value, 100)}%` }} />
+    <div className={`h-2 overflow-hidden rounded-full bg-white/10 ${className}`} role="progressbar" aria-valuenow={Number.isFinite(value) ? value : 0} aria-valuemin={0} aria-valuemax={100}>
+      <div className="bg-brand h-full rounded-full" style={{ width: `${Number.isFinite(value) ? Math.min(Math.max(value, 0), 100) : 0}%` }} />
     </div>
   );
 }
 
 /* ---------- Company initial avatar ---------- */
 export function CompanyLogo({ name, size = "size-10" }: { name: string; size?: string }) {
-  return <span className={`${size} grid shrink-0 place-items-center rounded-xl bg-ink-800 font-bold text-indigo-200`}>{name[0]}</span>;
+  return <span className={`${size} grid shrink-0 place-items-center rounded-xl bg-ink-800 font-bold text-indigo-200`}>{name[0] ?? "?"}</span>;
 }

@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { CalendarCheck, MessageSquareReply, Send, Trophy } from "lucide-react";
 import { BarChart, HBarChart, LineChart } from "@/components/dashboard/charts";
 import { Card, CompanyLogo, PageHeader, StatCard } from "@/components/dashboard/ui";
-import { ANALYTICS } from "@/data/dashboard";
+
+type Point = { label: string; value: number };
+
+// No data source yet: these stay empty until they are loaded from the database
+const ANALYTICS: {
+  weeklyApplications: Point[];
+  responseRate: Point[];
+  funnel: Point[];
+  topSkills: Point[];
+  sources: Point[];
+  companies: { name: string; openings: number }[];
+} = { weeklyApplications: [], responseRate: [], funnel: [], topSkills: [], sources: [], companies: [] };
 
 export const metadata: Metadata = { title: "Analytics" };
 
 export default function AnalyticsPage() {
-  const [applied, responded, interviewed, offers] = ANALYTICS.funnel.map((f) => f.value);
-  const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
+  const [applied = 0, responded = 0, interviewed = 0, offers = 0] = ANALYTICS.funnel.map((f) => f.value);
+  const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "0%");
 
   return (
     <>

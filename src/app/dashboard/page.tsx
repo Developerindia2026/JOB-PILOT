@@ -3,7 +3,36 @@ import Link from "next/link";
 import { ArrowRight, Bot, CalendarClock, CircleCheck, Circle, Mail, Radar, Send, Sparkles, Trophy, Upload } from "lucide-react";
 import CountUp from "@/components/ui/CountUp";
 import { Badge, Card, CompanyLogo, PageHeader, Progress, ScoreBadge, StatCard, btnBrand, btnSecondary } from "@/components/dashboard/ui";
-import { ACTIVITY, APPLICATIONS, JOBS, PIPELINE_STAGES, REMINDERS, USER } from "@/data/dashboard";
+
+type ApplicationStatus =
+  | "Saved"
+  | "Interested"
+  | "Preparing"
+  | "Applied"
+  | "Assessment"
+  | "Interview Scheduled"
+  | "Interview Completed"
+  | "Rejected"
+  | "Offer Received"
+  | "Accepted"
+  | "Withdrawn";
+
+// Board columns group the detailed statuses into stages
+const PIPELINE_STAGES: { stage: string; statuses: ApplicationStatus[] }[] = [
+  { stage: "Saved", statuses: ["Saved", "Interested", "Preparing"] },
+  { stage: "Applied", statuses: ["Applied"] },
+  { stage: "Assessment", statuses: ["Assessment"] },
+  { stage: "Interviewing", statuses: ["Interview Scheduled", "Interview Completed"] },
+  { stage: "Offer", statuses: ["Offer Received", "Accepted"] },
+  { stage: "Closed", statuses: ["Rejected", "Withdrawn"] },
+];
+
+// No data source yet: these stay empty until they are loaded from the database
+const USER = { firstName: "", profileCompletion: 0 };
+const JOBS: { id: string; title: string; company: string; location: string; salary: string; source: string; score: number }[] = [];
+const APPLICATIONS: { status: ApplicationStatus }[] = [];
+const REMINDERS: { id: string; type: string; title: string; when: string }[] = [];
+const ACTIVITY: { text: string; time: string }[] = [];
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -15,9 +44,9 @@ const QUICK_ACTIONS = [
 ];
 
 const PROFILE_STEPS = [
-  { label: "Upload a resume", done: true },
-  { label: "Add skills & experience", done: true },
-  { label: "Set job preferences", done: true },
+  { label: "Upload a resume", done: false },
+  { label: "Add skills & experience", done: false },
+  { label: "Set job preferences", done: false },
   { label: "Connect Gmail", done: false },
   { label: "Add portfolio link", done: false },
 ];
@@ -30,7 +59,7 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        title={`Good morning, ${USER.firstName}`}
+        title={USER.firstName ? `Good morning, ${USER.firstName}` : "Good morning"}
         description="Here's what's happening with your job search today."
         actions={
           <Link href="/dashboard/jobs" className={btnBrand}>
@@ -41,10 +70,10 @@ export default function OverviewPage() {
 
       {/* ---------- KPIs ---------- */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Jobs discovered" value={<CountUp to={248} />} hint="+32 this week" icon={Radar} />
-        <StatCard label="Applications" value={<CountUp to={APPLICATIONS.length} />} hint="+4 this week" icon={Send} />
-        <StatCard label="Interviews" value={<CountUp to={interviews} />} hint="1 tomorrow" icon={CalendarClock} />
-        <StatCard label="Offers" value={<CountUp to={offers} />} hint="Respond by 6 Dec" icon={Trophy} />
+        <StatCard label="Jobs discovered" value={<CountUp to={JOBS.length} />} icon={Radar} />
+        <StatCard label="Applications" value={<CountUp to={APPLICATIONS.length} />} icon={Send} />
+        <StatCard label="Interviews" value={<CountUp to={interviews} />} icon={CalendarClock} />
+        <StatCard label="Offers" value={<CountUp to={offers} />} icon={Trophy} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -59,6 +88,7 @@ export default function OverviewPage() {
             </Link>
           }
         >
+          {topMatches.length === 0 && <p className="text-sm text-slate-400">No matches yet.</p>}
           <ul className="-my-3 divide-y divide-white/5">
             {topMatches.map((job) => (
               <li key={job.id} className="flex items-center gap-4 py-3">
@@ -80,6 +110,7 @@ export default function OverviewPage() {
 
         {/* ---------- Upcoming ---------- */}
         <Card title="Upcoming" description="Interviews, follow-ups & deadlines">
+          {REMINDERS.length === 0 && <p className="text-sm text-slate-400">Nothing coming up.</p>}
           <ul className="space-y-4">
             {REMINDERS.map((r) => (
               <li key={r.id} className="flex gap-3">
@@ -159,6 +190,7 @@ export default function OverviewPage() {
           </Card>
 
           <Card title="Recent activity">
+            {ACTIVITY.length === 0 && <p className="text-sm text-slate-400">No activity yet.</p>}
             <ol className="relative space-y-4 border-l border-white/10 pl-5">
               {ACTIVITY.map((a) => (
                 <li key={a.text} className="relative">

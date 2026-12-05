@@ -13,6 +13,11 @@ type Point = { label: string; value: number };
 
 const CHART = "#7c6bff";
 
+/* ---------- Shown instead of a chart when there is nothing to plot ---------- */
+function NoData() {
+  return <p className="grid h-56 place-items-center text-sm text-slate-500">No data yet</p>;
+}
+
 /* ---------- Data table fallback ---------- */
 function DataTable({ data, unit = "" }: { data: Point[]; unit?: string }) {
   return (
@@ -51,8 +56,9 @@ function Tip({ point, unit }: { point: Point; unit: string }) {
 /* ---------- Vertical bar chart ---------- */
 export function BarChart({ data, unit = "" }: { data: Point[]; unit?: string }) {
   const [active, setActive] = useState<number | null>(null);
-  const max = Math.max(...data.map((d) => d.value));
+  const max = Math.max(...data.map((d) => d.value)) || 1;
   const ticks = [max, Math.round(max / 2), 0];
+  if (data.length === 0) return <NoData />;
 
   return (
     <div>
@@ -105,9 +111,10 @@ export function BarChart({ data, unit = "" }: { data: Point[]; unit?: string }) 
 export function LineChart({ data, unit = "" }: { data: Point[]; unit?: string }) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...data.map((d) => d.value)) || 1;
-  const x = (i: number) => (i / (data.length - 1)) * 100;
+  const x = (i: number) => (i / (data.length - 1 || 1)) * 100;
   const y = (v: number) => 100 - (v / max) * 100;
   const path = data.map((d, i) => `${x(i)},${y(d.value)}`).join(" ");
+  if (data.length === 0) return <NoData />;
 
   return (
     <div>
@@ -173,7 +180,8 @@ export function LineChart({ data, unit = "" }: { data: Point[]; unit?: string })
 
 /* ---------- Horizontal bar chart (direct value labels) ---------- */
 export function HBarChart({ data, unit = "" }: { data: Point[]; unit?: string }) {
-  const max = Math.max(...data.map((d) => d.value));
+  const max = Math.max(...data.map((d) => d.value)) || 1;
+  if (data.length === 0) return <NoData />;
   return (
     <div>
       <ul className="space-y-3">
